@@ -13,6 +13,12 @@ function App() {
   const [selectedCapabilities, setSelectedCapabilities] = useState<string[]>(["dialogue", "collect"]);
   const [error, setError] = useState("");
   const [published, setPublished] = useState(false);
+  const [sandboxState, setSandboxState] = useState("待机");
+  const [events, setEvents] = useState<string[]>(["SDK 初始化完成"]);
+
+  const logEvent = (name: string, detail: string) => {
+    setEvents((current) => [`${new Date().toLocaleTimeString()}  ${name}  ${detail}`, ...current].slice(0, 30));
+  };
 
   const toggleCapability = (id: string) => {
     setSelectedCapabilities((current) =>
@@ -42,6 +48,7 @@ function App() {
     }
     setError("");
     setPublished(true);
+    logEvent("project.published", title);
   };
 
   return (
@@ -52,7 +59,7 @@ function App() {
           <div className="brand-name">小小世界</div>
           <div className="brand-caption">创作者发布台</div>
         </div>
-        <span className="draft-tag">{published ? "已发布" : "未发布项目"}</span>
+        <div className="topbar-right"><div className="proto-switch">{["待机", "编辑", "运行", "暂停"].map((state) => <button key={state} type="button" className={`switch-chip ${sandboxState === state ? "is-active" : ""}`} onClick={() => { setSandboxState(state); logEvent("sandbox.state_changed", state); }}>{state}</button>)}</div><span className="draft-tag">{published ? "已发布" : "未发布项目"}</span></div>
       </header>
 
       <section className="workspace">
@@ -186,15 +193,17 @@ function App() {
                       { label: "走近看看小猫", detail: "你蹲下身，小猫试探着向你靠近。" },
                       { label: "去便利店买点东西", detail: "店员递给你一条干净的小毛巾。" }
                     ]}
+                    onChoice={(choice) => logEvent("dialogue.choice_selected", choice.label)}
                   />
                   {selectedCapabilities.includes("collect") && (
-                    <button className="collect-demo" type="button" onClick={() => setError("已收集：雨滴徽章（示例互动）")}>点击收集：雨滴徽章</button>
+                    <button className="collect-demo" type="button" onClick={() => logEvent("collect.item_collected", "雨滴徽章")}>点击收集：雨滴徽章</button>
                   )}
                 </div>
               </div>
             </section>
           </div>
         </div>
+        <section className="proto-panel sdk-panel"><div className="proto-panel-head"><div><h2>SDK 事件日志</h2><p className="proto-panel-note">沙盒交互与状态变化会记录在这里。</p></div><button className="clear-log" type="button" onClick={() => setEvents([])}>清空</button></div><div className="event-log">{events.length ? events.map((event, index) => <div className="event-line" key={`${event}-${index}`}>{event}</div>) : <div className="empty-log">暂无事件</div>}</div></section>
       </section>
     </main>
   );
