@@ -9,6 +9,7 @@ interface StoryPreviewProps {
   title: string;
   paragraphs: string[];
   choices: StoryChoice[];
+  disabled?: boolean;
   onChoice?: (choice: StoryChoice) => void;
 }
 
@@ -17,11 +18,17 @@ interface StoryPreviewProps {
  * transcript paragraphs and reader-facing choice controls.
  * Runtime, compilation, and editor state are intentionally not included.
  */
-export function StoryPreview({ title, paragraphs, choices, onChoice }: StoryPreviewProps) {
+export function StoryPreview({
+  title,
+  paragraphs,
+  choices,
+  disabled = false,
+  onChoice,
+}: StoryPreviewProps) {
   const [selected, setSelected] = useState<number | null>(null);
 
   return (
-    <div className="story-preview">
+    <div className={`story-preview ${disabled ? "is-disabled" : ""}`}>
       <header className="story-preview-header">
         <span className="story-preview-label">STORY PREVIEW</span>
         <h3>{title}</h3>
@@ -51,7 +58,11 @@ export function StoryPreview({ title, paragraphs, choices, onChoice }: StoryPrev
                 className="story-choice"
                 key={choice.label}
                 type="button"
-                onClick={() => { setSelected(index); onChoice?.(choice); }}
+                disabled={disabled}
+                onClick={() => {
+                  setSelected(index);
+                  onChoice?.(choice);
+                }}
               >
                 <span>{choice.label}</span>
                 <span aria-hidden="true">→</span>
@@ -59,7 +70,12 @@ export function StoryPreview({ title, paragraphs, choices, onChoice }: StoryPrev
             ))}
           </div>
         ) : (
-          <button className="story-restart" type="button" onClick={() => setSelected(null)}>
+          <button
+            className="story-restart"
+            type="button"
+            disabled={disabled}
+            onClick={() => setSelected(null)}
+          >
             重新体验
           </button>
         )}
