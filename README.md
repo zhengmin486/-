@@ -1,11 +1,12 @@
 # 小小世界 · 创作者发布台与手机沙盒预览器
 
-一个面向「Vibe Coding」场景的前端作品，包含两个可互相跳转的页面入口：
+一个面向「Vibe Coding」场景的前端作品。主页（`index.html`）已经把初版创作者发布台与重构版能力工坊融合成同一个工作台：
 
-- **主页（`index.html`）**：初版创作者发布台。左侧完成三步创作配置，右侧在 375 × 812 的手机沙盒里实时预览并体验《雨后的街角》（互动对话 + 点击收集），顶部切换待机 / 编辑 / 运行 / 暂停四态，底部持续输出本地模拟的 SDK 事件日志。手机作品卡使用 `public/rainy-street.jpg` 作为封面。
-- **子界面（`vibe.html`）**：「能力工坊」进阶版。按招聘测试卷要求重构：三步创建能力模块（基础信息 + 唤醒词与结构化 JSON 配置 + 发布前门禁）、未保存二次确认、手机内两个可玩预设能力（今晚吃什么转盘、AI 情绪语音胶囊）、四态调试预览与宿主 SDK `emit(...)` 事件条。
+- **左侧三步创作**：基础信息（能力名称、一句话简介、所属分区、图标、主题色）→ 玩法配置（唤醒词、转盘 / 语音胶囊一键模板、结构化 JSON 编辑器与精确报错、互动能力开关、未保存修改的二次确认）→ 发布前确认与发布状态。
+- **右侧 375 × 812 手机沙盒**：实时同步左侧配置，内置《雨后的街角》8 步互动剧情与点击收集，以及《今晚吃什么转盘》《AI 情绪语音胶囊》两个可玩预设能力；支持正常 / 弱网骨架 / 报错重试 / 暗黑氛围四态预览。
+- **顶部与底部**：顶部切换待机 / 编辑 / 运行 / 暂停四态，底部输出本地模拟的宿主 SDK 事件日志（含 `emit('setMood', 'happy')`、`emit('playVoice', ...)` 等）。手机作品卡使用 `public/rainy-street.jpg` 作为封面。
 
-项目是纯前端实现，没有后端、数据库和账号体系，也不接入真实 AI 接口或外部 SDK。所有交互与事件都在浏览器里完成，启动即可演示。
+项目是纯前端实现，没有后端、数据库和账号体系，也不接入真实 AI 接口或外部 SDK。所有交互与事件都在浏览器里完成，启动即可演示。`vibe.html` 保留为重构过程中独立子界面的存档，不参与主页导航。
 
 ---
 
@@ -15,14 +16,12 @@
 
 ```bash
 npm ci          # 按 package-lock.json 精确安装依赖（或 npm install）
-npm run dev     # 启动开发服务器
-                #   主页：   http://localhost:5173/
-                #   子界面： http://localhost:5173/vibe.html
-npm run build   # 生产构建：tsc -b + Vite 多页面打包到 dist/（含 index.html 与 vibe.html）
+npm run dev     # 启动开发服务器：http://localhost:5173/
+npm run build   # 生产构建：tsc -b + Vite 打包到 dist/
 npm run preview # 本地预览 dist/ 构建产物
 ```
 
-构建命令 `npm run build` 会先跑 `tsc -b`，类型错误会直接中断构建；验证过的产物位于 `dist/`，两个入口页面彼此都有顶部跳转按钮。
+构建命令 `npm run build` 会先跑 `tsc -b`，类型错误会直接中断构建；当前生产构建零报错，产物位于 `dist/`。
 
 ---
 
@@ -32,7 +31,7 @@ npm run preview # 本地预览 dist/ 构建产物
 | --- | --- |
 | React 19 + TypeScript | 组件、状态管理与类型约束 |
 | Vite | 开发服务器与生产构建 |
-| 原生 CSS（`src/style.css` 主页 + `src/vibe/style.css` 子界面） | 布局、视觉系统、手机界面与动效 |
+| 原生 CSS（`src/style.css` 为主，融入了子界面确认弹窗与玩法样式） | 布局、视觉系统、手机界面与动效 |
 | ResizeObserver + transform | 手机外框按可用宽度缩放 |
 | `useState` / `useRef` / `useCallback` / `useEffect` | 全部状态与副作用，无额外状态库 |
 
@@ -44,19 +43,24 @@ npm run preview # 本地预览 dist/ 构建产物
 
 ### 1. 三步创作流程
 
-1. **基础信息**：作品名称（2–24 字）与内容简介（8–120 字）。本地受控输入，实时字数统计，字段级错误提示与 `aria-invalid`。
-2. **能力配置**：「互动对话」「点击收集」两张能力卡，可同时启用。选中时卡片描边、图标底色、开关状态与「已启用」文案一起变化。
-3. **确认发布**：展示名称、简介、已启用能力和沙盒视口信息，点击发布后写入发布时间、重置沙盒进度并自动切换到「运行」。发布后再修改会提示有未发布内容；把修改改回已发布版本时，状态会自动恢复为「已发布」。
+1. **基础信息**：能力名称（2–24 字）、一句话简介（8–120 字）、所属分区（能力馆 / 游戏屋 / 小剧场）、图标（8 个表情）与主题色（5 套色板）。本地受控输入，实时字数统计，字段级错误提示与 `aria-invalid`；分区、图标、主题色会同步到手机封面与玩法页面。
+2. **玩法配置**：唤醒词（2–16 字）、玩法模板（转盘玩法 / 语音胶囊）、结构化 JSON 配置框（轻量扫描器精确提示行列与语法 / 结构问题）、以及「互动对话」「点击收集」两张能力卡。有未保存的配置时切换模板或点「恢复默认」会弹出温和二次确认，不会直接覆盖；输入非法 JSON 时字段高亮并自动聚焦。
+3. **确认发布**：展示名称、简介、分区与外观、唤醒词、玩法摘要、已启用能力、预览模式与沙盒视口信息，点击发布后写入发布时间、重置沙盒进度并自动切换到「运行」。发布后再修改会提示有未发布内容；把修改改回已发布版本时，状态会自动恢复为「已发布」。
 
-**校验不能绕过**：点击步骤导航向前跳转时，会对目标步骤之前的全部步骤执行同一套校验；不通过时自动定位到第一个出错的步骤，把焦点移到对应输入框或能力卡并给出提示，不会进入目标步骤。发布按钮执行同一套校验。
+**校验不能绕过**：点击步骤导航向前跳转时，会对目标步骤之前的全部步骤执行同一套校验；不通过时自动定位到第一个出错的步骤，把焦点移到对应输入框、JSON 配置框或能力卡并给出提示，不会进入目标步骤。发布按钮执行同一套校验。
 
 ### 2. 手机沙盒
 
 - 手机内部视口固定 `375 × 812`，外框加上 7px 机身与圆角，模拟真机外形；工作台变窄时只缩放外层机身（`transform: scale`），逻辑视口尺寸不变。
-- 手机内部是一个完整的移动端界面：状态栏（时间 / 灵动岛 / 信号 / 电量）、应用栏（返回、应用名、当前状态胶囊）、渐变作品卡（名称、简介、能力数量、发布角标）、剧情区、收集区、底部标签栏与 Home 指示条。
-- 作品名称、简介、能力开关都直接读取创建流程的状态，输入即同步，不需要额外的「刷新预览」动作。
+- 手机内部是一个完整的移动端界面：状态栏（时间 / 灵动岛 / 信号 / 电量）、应用栏（返回、应用名、当前状态胶囊）、带封面的作品卡（分区标签、主题色图标、名称、简介、唤醒词、能力数量、发布角标）、预设能力卡片、剧情区、收集区、底部标签栏与 Home 指示条。
+- 名称、简介、分区、图标、主题色、唤醒词、能力开关与 JSON 配置都直接读取创建流程的状态，输入即同步，不需要额外的「刷新预览」动作。
+- 手机上方有「预览模式」切换条：**正常 / 弱网骨架 / 报错重试 / 暗黑氛围**。暗黑模式通过 `data-theme="dark"` 覆盖手机内所有层级；报错态点击「重新加载」会记录 `emit('requestRetry', 'home')` 并回到正常态；弱网态显示骨架屏。
 
-### 3. 两项互动能力
+### 3. 两个可玩预设能力与两项互动能力
+
+**今晚吃什么转盘**：运行状态下点击预设卡片进入，6 个选项的彩色转盘使用 rAF 缓动旋转 5 圈，支持 `prefers-reduced-motion` 降级直接出结果；点击「开始转」会向宿主发出 `emit('haptic', 'light')`、`emit('setMood', 'happy')` 与 `emit('toast', '今晚吃X！')`。
+
+**AI 情绪语音胶囊**：提供开心 / 平静 / 治愈 / 元气 4 种心情，选择后流式逐字生成旁白，并发出 `emit('setMood', ...)` 与 `emit('playVoice', ...)`；生成过程中再次点击其他心情或重新生成，会用 `AbortController` 中断旧请求并记录 `emit('abort', 'voice-stream')`。
 
 **互动对话**：8 步连续剧情（雨停之后 → 旧项圈 → 先做点什么 → 它叫年糕 → 寻猫启事 → 跟我走吗 → 巷口的灯 → 雨后的告别），每步提供 3 个选项。选择后依次出现「用户气泡（所选选项）」和「回复气泡（对应反馈）」，三个选项对应三段不同的即时结果；阅读后点「继续」进入下一步，第 8 步点「完成故事」后展示完成卡片与「重新体验」按钮。选择、继续和重新体验时，手机内剧情区都会自动滚到最新内容，顶部同步显示当前步数进度。
 
@@ -68,23 +72,18 @@ npm run preview # 本地预览 dist/ 构建产物
 | --- | --- | --- |
 | 待机 | 中性灰 | 预览可见，互动锁定 |
 | 编辑 | 蓝色 | 左侧配置照常同步，互动锁定 |
-| 运行 | 绿色 | 对话选择与收集全部可用 |
+| 运行 | 绿色 | 预设能力、对话选择与收集全部可用 |
 | 暂停 | 琥珀色 | 互动锁定，但对话结果与收集进度完整保留 |
 
-状态切换会同时更新顶部状态胶囊、右侧状态说明条、手机应用栏里的状态胶囊和手机底部的锁定条，并写入一条 `sandbox.state_changed` 事件。从「暂停」切回「运行」后，已选的剧情与已收集物件都还在，可以继续玩。
+状态切换会同时更新顶部状态胶囊、右侧状态说明条、手机应用栏里的状态胶囊和手机底部的锁定条，并写入一条 `sandbox.state_changed` 事件。从「暂停」切回「运行」后，已选的剧情与已收集物件都还在，可以继续玩；在转盘 / 语音页面暂停时，玩法按钮也会被禁用。
 
 ### 5. SDK 事件日志
 
-底部固定区域，记录六类事件：`sdk.init`、`sandbox.state_changed`、`dialogue.choice_selected`、`dialogue.story_restarted`、`collect.item_collected`、`project.published`。每条包含时间（`HH:MM:SS`）、事件名和键值对内容；最新事件在最前，最多保留 30 条，超出自动丢弃最旧的一条，支持一键清空。
+底部固定区域，记录 `sdk.init`、`sandbox.state_changed`、`preview.mode_changed`、`dialogue.choice_selected`、`dialogue.story_restarted`、`collect.item_collected`、`project.published` 以及宿主 `emit('...')` 事件。每条包含时间（`HH:MM:SS`）、事件名和键值对内容；最新事件在最前，最多保留 30 条，超出自动丢弃最旧的一条，支持一键清空。
 
-### 6. 子界面：能力工坊（进阶版，`vibe.html`）
+### 6. 融合说明
 
-主页顶部「能力工坊」按钮进入，子界面顶部「返回主页」回到 `index.html`。主要功能：
-
-- **三步创建与门禁**：能力名称 / 一句话简介 / 所属分区 / 图标 / 主题色 → 唤醒词与结构化 JSON 配置（转盘 / 语音胶囊一键模板、语法与结构校验、未保存改动切模板或重置时弹出二次确认）→ 发布前检查与门禁清单。
-- **手机沙盒**：375 × 812 固定视口，入口卡片实时同步左侧编辑；内置《今晚吃什么转盘》（6 个选项、rAF 旋转动画）与《AI 情绪语音胶囊》（4 种心情、流式打字、`AbortController` 快速连点中断上一段音频）两个可玩能力。
-- **四态调试预览**：正常态 / 弱网骨架屏 / 报错重试 / 暗黑氛围，通过手机上方调试条切换，手机下方是宿主 SDK 事件终端。
-- **宿主 SDK 协议模拟**：`emit('name', 'arg')` 格式带时间戳展示，最新在前、最多 30 条、一键清空，覆盖 `haptic / setMood / toast / playVoice / abort / retryRequest / capabilityPublished` 等事件。
+初版主页为主框架，重构版能力工坊的以下能力已改造并并入主页：基础信息扩展字段、唤醒词与 JSON 玩法配置、模板切换 / 重置二次确认、两个可玩预设能力、四态预览、宿主 `emit` 事件条。`vibe.html` 仍保留为独立子页面存档，便于对照重构过程，但主页顶栏已不再展示跳转入口。
 
 ---
 
@@ -92,22 +91,22 @@ npm run preview # 本地预览 dist/ 构建产物
 
 ```text
 .
-├── index.html                  # 主页入口（初版创作者发布台）
-├── vibe.html                   # 子界面入口（重构版能力工坊）
+├── index.html                  # 主页入口（融合后的统一创作工作台）
+├── vibe.html                   # 独立子界面存档（不参与主页导航）
 ├── package.json
 ├── tsconfig.json / tsconfig.app.json
-├── vite.config.ts              # Vite 多页面入口：index.html + vibe.html
+├── vite.config.ts              # Vite 多入口配置：index.html + vibe.html
 ├── public/
 │   └── rainy-street.jpg        # 《雨后的街角》手机封面图
 └── src/
     ├── main.tsx                # 主页 React 入口
-    ├── App.tsx                 # 主页状态所有者：草稿、步骤、沙盒状态、进度、事件日志
-    ├── types.ts / data.ts      # 主页共享类型、剧情/收集物/状态常量
-    ├── style.css               # 主页样式
+    ├── App.tsx                 # 唯一状态源：草稿、JSON 配置、预览模式、沙盒状态、进度、事件日志
+    ├── types.ts / data.ts      # 主页共享类型、剧情/收集物/状态/分区主题常量
+    ├── style.css               # 主页样式（含融合后的弹窗、转盘、语音胶囊样式）
     ├── vite-env.d.ts
     ├── hooks/usePhoneScale.ts  # 主页手机外框缩放
     ├── components/             # 主页组件（TopBar / CreatorPanel / PhoneSandbox / SandboxScreen / EventLogPanel / Icon）
-    └── vibe/                   # 能力工坊子界面（完全独立入口与样式，避免两套样式互相污染）
+    └── vibe/                   # 重构版源码；主页复用其配置校验、确认弹窗与轮盘/语音组件
         ├── main.tsx / App.tsx
         ├── types.ts / data.ts / config.ts
         ├── style.css
@@ -130,7 +129,12 @@ type CapabilityId = "dialogue" | "collect";
 interface Draft {
   title: string;
   description: string;
+  section: "hall" | "game" | "theater";
+  icon: string;
+  themeId: string;
+  wakeWord: string;
   capabilities: CapabilityId[];
+  configText: string;     // 结构化 JSON 文本，由 parseCapabilityConfig 校验
 }
 
 interface SdkEvent {
@@ -150,11 +154,13 @@ interface SdkEvent {
 
 | 状态 | 类型 | 说明 |
 | --- | --- | --- |
-| `draft` | `Draft` | 作品名称、简介与已启用能力 |
+| `draft` | `Draft` | 名称、简介、分区、图标、主题色、唤醒词、玩法 JSON 与已启用能力 |
 | `step` | `number` | 当前步骤 0–2 |
 | `errors` / `notice` | `FormErrors` / `string` | 字段级错误与步骤提示 |
-| `publishedAt` / `publishedSnapshot` | `string \| null` / `Draft \| null` | 发布时间与发布时的草稿快照，比较当前草稿与快照推导 `PublishStatus`（改回原内容会自动恢复为已发布） |
+| `configBase` | `string` | 上次应用模板 / 发布时的 JSON 文本，用于判断是否有未保存配置修改 |
+| `publishedAt` / `publishedSnapshot` | `string \| null` / `Draft \| null` | 发布时间与发布时的草稿快照，比较当前草稿与快照推导 `PublishStatus`（含所有新增字段） |
 | `sandboxState` | `SandboxState` | 四种沙盒状态 |
+| `previewState` | `PreviewState` | 正常 / 弱网骨架 / 报错重试 / 暗黑氛围 |
 | `storyAnswers` | `StoryAnswer[]` | 已完成的剧情选择（步 ID + 选项 ID），长度即当前进度 |
 | `storyAwaitingContinue` | `boolean` | 已选择但尚未点「继续 / 完成故事」的暂停阶段 |
 | `collectedIds` | `string[]` | 已收集物件 ID |
@@ -177,12 +183,14 @@ interface SdkEvent {
 ```text
 App（唯一状态源）
 ├── TopBar          ← state, status, onStateChange
-├── CreatorPanel    ← draft, step, errors, notice, status, publishedAt,
-│                     onFieldChange, onToggleCapability, onStepChange, onNext, onBack, onPublish
-├── PhoneSandbox    ← title, description, capabilities, state, published,
-│                     storySteps, storyAnswers, storyAwaitingContinue, collectedIds,
-│                     onChoice, onContinue, onRestart, onCollect
-│   └── SandboxScreen ← 同上（继续向下透传）
+├── CreatorPanel    ← draft, configBase, step, errors, notice, status, publishedAt,
+│                     onFieldChange, onToggleCapability, onApplyTemplate, onResetConfig,
+│                     onStepChange, onNext, onBack, onPublish
+├── PhoneSandbox    ← title, description, section, icon, themeId, wakeWord, capabilities,
+│                     state, published, previewState, storySteps, storyAnswers,
+│                     storyAwaitingContinue, collectedIds, onChoice, onContinue, onRestart,
+│                     onCollect, onPreviewChange, onRetryPreview, onHostEmit
+│   └── SandboxScreen ← 同上；内部渲染首页 / 转盘 / 语音胶囊 / 骨架 / 报错视图
 └── EventLogPanel   ← events, onClear
 ```
 
@@ -222,7 +230,14 @@ const logEvent = useCallback(
 | `dialogue.choice_selected` | 运行状态下选择选项 | `story=雨后的街角, step=1/8, choice=蹲下来看看小猫, result=crouch` |
 | `dialogue.story_restarted` | 运行状态下点击重新体验 | `story=雨后的街角` |
 | `collect.item_collected` | 运行状态下成功收集 | `item=雨滴徽章, progress=1/3` |
-| `project.published` | 发布成功 | `title=雨后的街角, capabilities=互动对话 / 点击收集` |
+| `project.published` | 发布成功 | `title=雨后的街角, wake=今晚吃什么, config=转盘 · 6 个选项, capabilities=互动对话 / 点击收集` |
+| `preview.mode_changed` | 切换预览模式 | `from=正常, to=暗黑氛围` |
+| `emit('haptic', 'light')` | 转盘开始旋转 | `source=host` |
+| `emit('setMood', 'happy')` | 转盘结束 / 语音切换心情 | `source=host` |
+| `emit('toast', '今晚吃寿司！')` | 转盘出结果 | `source=host` |
+| `emit('playVoice', '森林来信 · 轻柔旁白')` | 语音胶囊开始播放 | `source=host` |
+| `emit('abort', 'voice-stream')` | 语音生成中切换心情 | `source=host` |
+| `emit('requestRetry', 'home')` | 报错态点击重新加载 | `source=host` |
 
 ---
 
@@ -239,12 +254,14 @@ const logEvent = useCallback(
 
 已实现：
 
-- 三步创建流程、字段校验、步骤导航的越级拦截。
-- 名称 / 简介 / 能力配置与手机预览实时同步。
+- 三步创建流程、字段校验、步骤导航越级拦截；基础信息包含分区 / 图标 / 主题色，玩法配置包含唤醒词、模板、结构化 JSON 编辑器与二次确认。
+- 名称 / 简介 / 分区 / 图标 / 主题色 / 唤醒词 / 能力配置与手机预览实时同步。
 - 375 × 812 固定逻辑视口 + 外框按宽度缩放。
+- 预设能力：今晚吃什么转盘、AI 情绪语音胶囊（流式打字 + `AbortController` 中断）。
 - 互动对话（8 步剧情、每步 3 个选项 + 继续 + 重新体验）与点击收集（三物件 + 不可重复）。
 - 待机 / 编辑 / 运行 / 暂停四态，运行可交互、暂停保留进度。
-- 本地 SDK 事件日志：初始化、状态变化、对话选择、收集成功、发布成功，30 条上限与清空。
+- 正常 / 弱网骨架 / 报错重试 / 暗黑氛围四态预览。
+- 本地 SDK 事件日志：初始化、状态变化、预览切换、宿主 `emit` 事件、对话选择、收集成功、发布成功，30 条上限与清空。
 
 未实现（任务未要求，故未添加）：后端与持久化、登录、真实 AI 生成、真实 SDK 接入、用户自定义代码运行。
 
@@ -311,6 +328,12 @@ const logEvent = useCallback(
 - **对比度与长文本布局**：加深两套界面的次级文字颜色变量；初版手机气泡的入场动画去掉 `opacity: 0` 起始帧，只保留位移，避免动画未执行时把对话反馈隐藏成一段空白；同时修正早期截图中气泡不可见造成的假性留白。
 - **窄屏顶栏收纳**：子界面返回主页按钮在 520px 以下收成图标按钮并保留 `aria-label`，避免 375px 宽度下 `brand + 返回按钮 + 状态胶囊` 溢出。
 
+### 8. 融合重构版回到初版框架
+
+- **问题**：把重构版拆成 `vibe.html` 独立子页后，两套页面各自维护一套状态与布局；初版主页有 8 步剧情、收集、四态与日志，子页有分区 / 图标 / 主题色、JSON 编辑器、预设能力、四态预览，用户需要在两个页面间来回跳转，体验被割裂。
+- **判断与修复**：以初版主页框架为唯一主体，把重构版能力按「数据与校验复用、样式与组件适配」的方式融入：`Draft` 扩展分区、图标、主题色、唤醒词与 `configText`；CreatorPanel 接入确认弹窗与 JSON 校验；PhoneSandbox 顶部增加预览模式条，手机内接入转盘、语音胶囊与骨架 / 报错 / 暗黑状态；宿主 `emit` 事件统一进入底部 SDK 日志；并补齐暗黑模式下对初版卡片、气泡、收集区的覆盖样式。实测发现转盘 / 语音页底部出现横向滚动条，补上 `overflow-x: hidden` 与指示条样式后消失。
+- **经验**：合并两套实现时，先保留主框架的状态归属和视觉体系，再逐块移植功能；共用组件只暴露必要参数（如玩法组件的 `disabled` 支持暂停锁定），比拼成一个大组件更容易验证和回退。
+
 ### 复盘小结
 
 AI 在「一次性写出结构完整、能跑的代码」上效率很高，但三类问题几乎必然出现：**构建/类型链路没人验证**、**视觉决策只按代码逻辑推断**、**同一个事实被多处状态重复表达**。这次的做法是把「运行、点击、截图、构建」当成 AI 的验收环节而不是人的专属环节——每改完一轮就在浏览器里真实操作一遍，用实际渲染结果推翻不合理的推断。
@@ -319,6 +342,7 @@ AI 在「一次性写出结构完整、能跑的代码」上效率很高，但�
 
 ## 十一、说明
 
-- 项目为纯前端演示，数据只存在于页面内存，刷新即回到初始示例（主页默认《雨后的街角》并启用两项能力；子界面默认「云朵放映厅」语音胶囊模板）。
+- 项目为纯前端演示，数据只存在于页面内存，刷新即回到初始示例（主页默认《雨后的街角》小剧场、☁️ 星云紫、语音胶囊模板并启用互动对话与点击收集）。
+- `vibe.html` 为重构阶段独立子界面的保留存档，主页已经内置其全部核心能力。
 - 手机内的底部标签栏、返回按钮等属于界面拟真元素，不承担真实页面跳转。
 - `public/rainy-street.jpg` 为项目封面插画素材，仅用于主页手机预览的作品卡片。

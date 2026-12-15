@@ -3,13 +3,22 @@ import { CreatorPanel } from "./components/CreatorPanel";
 import { EventLogPanel } from "./components/EventLogPanel";
 import { PhoneSandbox } from "./components/PhoneSandbox";
 import { TopBar } from "./components/TopBar";
-import { CAPABILITIES, COLLECTIBLES, MAX_EVENTS, SANDBOX_STATE_META, STORY_STEPS } from "./data";
+import {
+  CAPABILITIES,
+  COLLECTIBLES,
+  MAX_EVENTS,
+  PREVIEW_STATE_META,
+  SANDBOX_STATE_META,
+  STORY_STEPS,
+} from "./data";
+import { CONFIG_TEMPLATES, VOICE_TEMPLATE_TEXT, parseCapabilityConfig, summarizeConfig } from "./vibe/config";
 import type {
   CapabilityId,
   Collectible,
   Draft,
   EventKind,
   FormErrors,
+  PreviewState,
   PublishStatus,
   SandboxState,
   SdkEvent,
@@ -21,7 +30,12 @@ import type {
 const INITIAL_DRAFT: Draft = {
   title: "雨后的街角",
   description: "雨停之后，便利店的灯光和一只湿漉漉的小猫，等着你做出一个小小的选择。",
+  section: "theater",
+  icon: "☁️",
+  themeId: "violet",
+  wakeWord: "雨后的街角",
   capabilities: ["dialogue", "collect"],
+  configText: VOICE_TEMPLATE_TEXT,
 };
 
 const pad = (value: number) => value.toString().padStart(2, "0");
@@ -29,9 +43,12 @@ const formatClock = (date: Date) =>
   `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 
 const normalizeDraft = (draft: Draft): Draft => ({
+  ...draft,
   title: draft.title.trim(),
   description: draft.description.trim(),
+  wakeWord: draft.wakeWord.trim(),
   capabilities: [...draft.capabilities].sort(),
+  configText: draft.configText.trim(),
 });
 
 const isSameDraft = (left: Draft, right: Draft) => {
@@ -40,6 +57,11 @@ const isSameDraft = (left: Draft, right: Draft) => {
   return (
     a.title === b.title &&
     a.description === b.description &&
+    a.section === b.section &&
+    a.icon === b.icon &&
+    a.themeId === b.themeId &&
+    a.wakeWord === b.wakeWord &&
+    a.configText === b.configText &&
     a.capabilities.join(",") === b.capabilities.join(",")
   );
 };
@@ -50,9 +72,15 @@ const focusFirstError = (found: FormErrors) => {
       ? "work-title"
       : found.description
         ? "work-description"
-        : found.capabilities
-          ? "cap-dialogue"
-          : null;
+        : found.section
+          ? "section-hall"
+          : found.wakeWord
+            ? "cap-wake-word"
+            : found.configText
+              ? "cap-config"
+              : found.capabilities
+                ? "cap-dialogue"
+                : null;
     if (!targetId) return;
     const element = document.getElementById(targetId);
     element?.focus({ preventScroll: false });
@@ -71,19 +99,42 @@ function validateDraft(draft: Draft, upToStep: number): FormErrors {
 
   if (upToStep >= 0) {
     if (!title) {
-      errors.title = "作品名称不能为空。";
+      errors.title = "请填写能力名称。";
     } else if (title.length < 2) {
-      errors.title = "作品名称至少 2 个字。";
+      errors.title = "名称至少 2 个字。";
+    } else if (title.length > 24) {
+      errors.title = "名称最多 24 个字。";
     }
     if (!description) {
-      errors.description = "内容简介不能为空。";
+      errors.description = "请填写一句话简介。";
     } else if (description.length < 8) {
       errors.description = "简介至少 8 个字。";
+    } else if (description.length > 120) {
+      errors.description = "简介最多 120 个字。";
+    }
+    if (!["hall", "game", "theater"].includes(draft.section)) {
+      errors.section = "请选择所属分区。";
     }
   }
 
-  if (upToStep >= 1 && draft.capabilities.length === 0) {
-    errors.capabilities = "请至少启用一项能力。";
+  if (upToStep >= 1) {
+    const wakeWord = draft.wakeWord.trim();
+    if (!wakeWord) {
+      errors.wakeWord = "请填写唤醒词。";
+    } else if (wakeWord.length < 2) {
+      errors.wakeWord = "唤醒词至少 2 个字。";
+    } else if (wakeWord.length > 16) {
+      errors.wakeWord = "唤醒词最多 16 个字。";
+    }
+
+    const parsed = parseCapabilityConfig(draft.configText);
+    if (!parsed.ok) {
+      errors.configText = parsed.issues[0] ?? "配置有误。";
+    }
+
+    if (draft.capabilities.length === 0) {
+      errors.capabilities = "请至少启用一项能力。";
+    }
   }
 
   return errors;
@@ -91,6 +142,7 @@ function validateDraft(draft: Draft, upToStep: number): FormErrors {
 
 function App() {
   const [draft, setDraft] = useState<Draft>(INITIAL_DRAFT);
+  const [configBase, setConfigBase] = useState(INITIAL_DRAFT.configText);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<FormErrors>({});
   const [notice, setNotice] = useState("");
@@ -98,6 +150,7 @@ function App() {
   const [publishedSnapshot, setPublishedSnapshot] = useState<Draft | null>(null);
 
   const [sandboxState, setSandboxState] = useState<SandboxState>("idle");
+  const [previewState, setPreviewState] = useState<PreviewState>("normal");
   const [storyAnswers, setStoryAnswers] = useState<StoryAnswer[]>([]);
   const [storyAwaitingContinue, setStoryAwaitingContinue] = useState(false);
   const [collectedIds, setCollectedIds] = useState<string[]>([]);
@@ -142,8 +195,9 @@ function App() {
     setDraft((current) => ({ ...current, ...patch }));
     setErrors((current) => {
       const next = { ...current };
-      if ("title" in patch) delete next.title;
-      if ("description" in patch) delete next.description;
+      for (const key of Object.keys(patch) as Array<keyof Draft>) {
+        delete next[key];
+      }
       return next;
     });
     setNotice("");
@@ -172,7 +226,36 @@ function App() {
     setNotice("");
   };
 
-  const invalidStepOf = (found: FormErrors) => (found.title || found.description ? 0 : 1);
+  const applyTemplate = (templateId: string) => {
+    const template = CONFIG_TEMPLATES.find((item) => item.id === templateId);
+    if (!template) return;
+    setDraft((current) => ({
+      ...current,
+      wakeWord: template.wakeWord,
+      configText: template.text,
+    }));
+    setConfigBase(template.text);
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.wakeWord;
+      delete next.configText;
+      return next;
+    });
+    setNotice("");
+  };
+
+  const resetConfig = () => {
+    setDraft((current) => ({ ...current, configText: configBase }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.configText;
+      return next;
+    });
+    setNotice("");
+  };
+
+  const invalidStepOf = (found: FormErrors) =>
+    found.title || found.description || found.section ? 0 : 1;
 
   const goToStep = (target: number) => {
     if (target > step) {
@@ -181,7 +264,7 @@ function App() {
         const invalidStep = invalidStepOf(found);
         setErrors(found);
         setStep(invalidStep);
-        setNotice(invalidStep === 0 ? "请先补全作品信息。" : "请先完成能力配置。");
+        setNotice(invalidStep === 0 ? "请先补全基础信息。" : "请先完成玩法配置。");
         focusFirstError(found);
         return;
       }
@@ -197,7 +280,7 @@ function App() {
       const invalidStep = invalidStepOf(found);
       setErrors(found);
       setStep(invalidStep);
-      setNotice(invalidStep === 0 ? "请先补全作品信息。" : "请先完成能力配置。");
+      setNotice(invalidStep === 0 ? "请先补全基础信息。" : "请先完成玩法配置。");
       focusFirstError(found);
       return;
     }
@@ -207,11 +290,15 @@ function App() {
     const enabledNames = CAPABILITIES.filter((item) =>
       draft.capabilities.includes(item.id),
     ).map((item) => item.name);
+    const parsed = parseCapabilityConfig(draft.configText);
+    const configSummary = parsed.ok && parsed.config ? summarizeConfig(parsed.config) : "未配置";
 
     setErrors({});
     setNotice("");
     setPublishedAt(stamp);
     setPublishedSnapshot(normalizeDraft(draft));
+    setConfigBase(draft.configText);
+    setPreviewState("normal");
     setStoryAnswers([]);
     setStoryAwaitingContinue(false);
     setCollectedIds([]);
@@ -224,6 +311,8 @@ function App() {
     ]);
     logEvent("publish", "project.published", [
       ["title", draft.title.trim()],
+      ["wake", draft.wakeWord.trim()],
+      ["config", configSummary],
       ["capabilities", enabledNames.join(" / ")],
     ]);
   };
@@ -235,6 +324,29 @@ function App() {
       ["from", SANDBOX_STATE_META[sandboxState].label],
       ["to", SANDBOX_STATE_META[next].label],
     ]);
+  };
+
+  const changePreviewState = (next: PreviewState) => {
+    if (next === previewState) return;
+    setPreviewState(next);
+    logEvent("state", "preview.mode_changed", [
+      ["from", PREVIEW_STATE_META[previewState].label],
+      ["to", PREVIEW_STATE_META[next].label],
+    ]);
+  };
+
+  const handleHostEmit = useCallback(
+    (name: string, ...args: string[]) => {
+      const formattedArgs = args.map((arg) => `'${arg}'`).join(", ");
+      const call = `emit('${name}'${formattedArgs ? `, ${formattedArgs}` : ""})`;
+      logEvent("host", call, [["source", "host"]]);
+    },
+    [logEvent],
+  );
+
+  const retryPreview = () => {
+    setPreviewState("normal");
+    handleHostEmit("requestRetry", "home");
   };
 
   const chooseStory = (stepIndex: number, step: StoryStep, choice: StoryChoice) => {
@@ -284,6 +396,7 @@ function App() {
       <main className="workspace">
         <CreatorPanel
           draft={draft}
+          configBase={configBase}
           step={step}
           errors={errors}
           notice={notice}
@@ -291,6 +404,8 @@ function App() {
           publishedAt={publishedAt}
           onFieldChange={updateField}
           onToggleCapability={toggleCapability}
+          onApplyTemplate={applyTemplate}
+          onResetConfig={resetConfig}
           onStepChange={goToStep}
           onNext={() => goToStep(Math.min(2, step + 1))}
           onBack={() => goToStep(Math.max(0, step - 1))}
@@ -300,9 +415,14 @@ function App() {
         <PhoneSandbox
           title={draft.title}
           description={draft.description}
+          section={draft.section}
+          icon={draft.icon}
+          themeId={draft.themeId}
+          wakeWord={draft.wakeWord}
           capabilities={draft.capabilities}
           state={sandboxState}
           published={status === "published"}
+          previewState={previewState}
           storySteps={STORY_STEPS}
           storyAnswers={storyAnswers}
           storyAwaitingContinue={storyAwaitingContinue}
@@ -311,6 +431,9 @@ function App() {
           onContinue={continueStory}
           onRestart={restartStory}
           onCollect={collectItem}
+          onPreviewChange={changePreviewState}
+          onRetryPreview={retryPreview}
+          onHostEmit={handleHostEmit}
         />
       </main>
 

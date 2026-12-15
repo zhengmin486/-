@@ -1,21 +1,35 @@
 import { useEffect, useRef, useState } from "react";
-import { COLLECTIBLES, SANDBOX_STATE_META } from "../data";
+import {
+  COLLECTIBLES,
+  SANDBOX_STATE_META,
+  SECTION_META,
+  findTheme,
+} from "../data";
 import type {
   CapabilityId,
   Collectible,
+  PreviewState,
   SandboxState,
+  SectionId,
   StoryAnswer,
   StoryChoice,
   StoryStep,
 } from "../types";
+import { VoiceCapsule } from "../vibe/components/VoiceCapsule";
+import { WheelGame } from "../vibe/components/WheelGame";
 import { Icon } from "./Icon";
 
 interface SandboxScreenProps {
   title: string;
   description: string;
+  section: SectionId;
+  icon: string;
+  themeId: string;
+  wakeWord: string;
   capabilities: CapabilityId[];
   state: SandboxState;
   published: boolean;
+  previewState: PreviewState;
   storySteps: StoryStep[];
   storyAnswers: StoryAnswer[];
   storyAwaitingContinue: boolean;
@@ -24,6 +38,8 @@ interface SandboxScreenProps {
   onContinue: () => void;
   onRestart: () => void;
   onCollect: (item: Collectible) => void;
+  onRetryPreview: () => void;
+  onHostEmit: (name: string, ...args: string[]) => void;
 }
 
 const TABS = [
@@ -65,9 +81,14 @@ function StatusIcons() {
 export function SandboxScreen({
   title,
   description,
+  section,
+  icon,
+  themeId,
+  wakeWord,
   capabilities,
   state,
   published,
+  previewState,
   storySteps,
   storyAnswers,
   storyAwaitingContinue,
@@ -76,9 +97,13 @@ export function SandboxScreen({
   onContinue,
   onRestart,
   onCollect,
+  onRetryPreview,
+  onHostEmit,
 }: SandboxScreenProps) {
   const running = state === "running";
   const meta = SANDBOX_STATE_META[state];
+  const theme = findTheme(themeId);
+  const sectionMeta = SECTION_META[section];
   const hasDialogue = capabilities.includes("dialogue");
   const hasCollect = capabilities.includes("collect");
   const allCollected = collectedIds.length === COLLECTIBLES.length;
@@ -95,9 +120,14 @@ export function SandboxScreen({
     ? "已完成"
     : `第 ${Math.min(progressStep, totalSteps)}/${totalSteps} 步`;
 
+  const [playView, setPlayView] = useState<"home" | "wheel" | "voice">("home");
   const scrollRef = useRef<HTMLDivElement>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const flashTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (previewState !== "normal") setPlayView("home");
+  }, [previewState]);
 
   useEffect(() => {
     return () => {
@@ -114,6 +144,7 @@ export function SandboxScreen({
 
   // 每次选择或继续后，把剧情滚动到最新内容，模拟真实应用的新消息行为。
   useEffect(() => {
+    if (playView !== "home") return;
     const node = scrollRef.current;
     if (!node) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -123,7 +154,7 @@ export function SandboxScreen({
       return;
     }
     node.scrollTo({ top: node.scrollHeight, behavior });
-  }, [storyAnswers.length, storyAwaitingContinue]);
+  }, [storyAnswers.length, storyAwaitingContinue, playView]);
 
   const handleCollect = (item: Collectible) => {
     if (!running || collectedIds.includes(item.id)) return;
@@ -133,8 +164,85 @@ export function SandboxScreen({
     flashTimer.current = window.setTimeout(() => setFlash(null), 2200);
   };
 
+  if (previewState === "skeleton") {
+    return (
+      <div className="screen preview-screen" data-state={state} data-preview="skeleton">
+        <div className="status-bar">
+          <span className="status-time">9:41</span>
+          <span className="island" aria-hidden="true" />
+          <StatusIcons />
+        </div>
+        <div className="preview-skeleton" role="status" aria-label="正在加载">
+          <div className="sk-line sk-line-sm" />
+          <div className="sk-hero" />
+          <div className="sk-row">
+            <div className="sk-block" />
+            <div className="sk-block" />
+          </div>
+          <div className="sk-line sk-line-lg" />
+          <div className="sk-line" />
+          <div className="sk-line sk-line-md" />
+          <div className="sk-block sk-block-tall" />
+        </div>
+      </div>
+    );
+  }
+
+  if (previewState === "error") {
+    return (
+      <div className="screen preview-screen" data-state={state} data-preview="error">
+        <div className="status-bar">
+          <span className="status-time">9:41</span>
+          <span className="island" aria-hidden="true" />
+          <StatusIcons />
+        </div>
+        <div className="preview-error" role="alert">
+          <span className="preview-error-icon" aria-hidden="true">
+            <Icon name="alert" size={26} />
+          </span>
+          <strong>页面加载失败</strong>
+          <p>网络开小差了，点一下重新加载。</p>
+          <button type="button" className="btn btn-primary preview-retry" onClick={onRetryPreview}>
+            重新加载
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (playView !== "home") {
+    return (
+      <div className="screen" data-state={state} data-view={playView}>
+        <div className="status-bar">
+          <span className="status-time">9:41</span>
+          <span className="island" aria-hidden="true" />
+          <StatusIcons />
+        </div>
+        {playView === "wheel" ? (
+          <WheelGame
+            onBack={() => setPlayView("home")}
+            onEmit={onHostEmit}
+            disabled={!running}
+          />
+        ) : (
+          <VoiceCapsule
+            onBack={() => setPlayView("home")}
+            onEmit={onHostEmit}
+            disabled={!running}
+          />
+        )}
+        {!running && (
+          <div className="lock-bar">
+            <Icon name="lock" size={12} />
+            当前为{meta.label}状态，互动已锁定
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <div className="screen" data-state={state}>
+    <div className="screen" data-state={state} data-preview={previewState}>
       <div className="status-bar">
         <span className="status-time">9:41</span>
         <span className="island" aria-hidden="true" />
@@ -159,15 +267,69 @@ export function SandboxScreen({
         <section className="hero hero-with-cover">
           <img className="hero-cover" src="./rainy-street.jpg" alt="" decoding="async" />
           <span className="hero-shade" aria-hidden="true" />
+          <span
+            className="hero-badge"
+            aria-hidden="true"
+            style={{ background: theme.color, boxShadow: `0 10px 22px -10px ${theme.color}` }}
+          >
+            {icon}
+          </span>
           <div className="hero-tags">
+            <span className="hero-chip hero-chip-section">
+              <span aria-hidden="true">{sectionMeta.emoji}</span>
+              {sectionMeta.label}
+            </span>
             <span className="hero-chip">互动作品</span>
             {published && <span className="hero-chip hero-chip-live">已发布</span>}
           </div>
           <h1>{title.trim() || "未命名作品"}</h1>
           <p>{description.trim() || "还没有简介"}</p>
           <div className="hero-meta">
+            <span>唤醒词 · {wakeWord.trim() || "未设置"}</span>
             <span>{capabilities.length} 项互动能力</span>
-            <span>作者 · 小小世界</span>
+          </div>
+        </section>
+
+        <section className="block preset-block">
+          <div className="block-head">
+            <h2>预设能力</h2>
+            <span>2 个</span>
+          </div>
+          <div className="preset-grid">
+            <button
+              type="button"
+              className="preset-card"
+              data-tone="amber"
+              disabled={!running}
+              onClick={() => setPlayView("wheel")}
+            >
+              <span className="preset-emoji" aria-hidden="true">
+                🍜
+              </span>
+              <span className="preset-copy">
+                <strong>今晚吃什么转盘</strong>
+                <span>不知道吃什么就转一下。</span>
+                <em>游戏屋 · 6 个选项</em>
+              </span>
+              <Icon name="arrowRight" size={14} />
+            </button>
+            <button
+              type="button"
+              className="preset-card"
+              data-tone="blue"
+              disabled={!running}
+              onClick={() => setPlayView("voice")}
+            >
+              <span className="preset-emoji" aria-hidden="true">
+                🎙️
+              </span>
+              <span className="preset-copy">
+                <strong>AI 情绪语音胶囊</strong>
+                <span>选一种心情，听一段语音。</span>
+                <em>能力馆 · 4 种心情</em>
+              </span>
+              <Icon name="arrowRight" size={14} />
+            </button>
           </div>
         </section>
 

@@ -2,9 +2,13 @@ export type SandboxState = "idle" | "edit" | "running" | "paused";
 
 export type CapabilityId = "dialogue" | "collect";
 
+export type SectionId = "hall" | "game" | "theater";
+
+export type PreviewState = "normal" | "skeleton" | "error" | "dark";
+
 export type PublishStatus = "draft" | "published" | "dirty";
 
-export type EventKind = "init" | "state" | "dialogue" | "collect" | "publish";
+export type EventKind = "init" | "state" | "dialogue" | "collect" | "publish" | "host";
 
 export type IconName =
   | "spark"
@@ -33,7 +37,12 @@ export type IconName =
 export interface Draft {
   title: string;
   description: string;
+  section: SectionId;
+  icon: string;
+  themeId: string;
+  wakeWord: string;
   capabilities: CapabilityId[];
+  configText: string;
 }
 
 export type FormErrors = Partial<Record<keyof Draft, string>>;

@@ -6,13 +6,14 @@ import { Icon } from "./Icon";
 interface VoiceCapsuleProps {
   onBack: () => void;
   onEmit: (name: string, ...args: string[]) => void;
+  disabled?: boolean;
 }
 
 type StreamStatus = "idle" | "streaming" | "done";
 
 const TYPE_INTERVAL = 26;
 
-export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
+export function VoiceCapsule({ onBack, onEmit, disabled = false }: VoiceCapsuleProps) {
   const [moodId, setMoodId] = useState<string>("calm");
   const [status, setStatus] = useState<StreamStatus>("idle");
   const [typed, setTyped] = useState("");
@@ -31,6 +32,7 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
   );
 
   const beginStream = (nextMood: MoodCapsule) => {
+    if (disabled) return;
     const previous = abortRef.current;
     const wasStreaming = Boolean(previous && !previous.signal.aborted);
     if (previous && !previous.signal.aborted) {
@@ -95,6 +97,7 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
                 className="mood-chip"
                 data-active={active}
                 aria-pressed={active}
+                disabled={disabled}
                 style={{ "--mood-color": item.color } as CSSProperties}
                 onClick={() => {
                   setMoodId(item.id);
@@ -171,7 +174,12 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
           )}
         </section>
 
-        <button type="button" className="play-cta voice-cta" onClick={() => beginStream(mood)}>
+        <button
+          type="button"
+          className="play-cta voice-cta"
+          onClick={() => beginStream(mood)}
+          disabled={disabled}
+        >
           {status === "streaming"
             ? "重新生成"
             : status === "done"

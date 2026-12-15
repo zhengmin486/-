@@ -5,6 +5,7 @@ import { Icon } from "./Icon";
 interface WheelGameProps {
   onBack: () => void;
   onEmit: (name: string, ...args: string[]) => void;
+  disabled?: boolean;
 }
 
 const SLICE = 360 / WHEEL_ITEMS.length;
@@ -14,7 +15,7 @@ function easeOutQuart(progress: number): number {
   return 1 - Math.pow(1 - progress, 4);
 }
 
-export function WheelGame({ onBack, onEmit }: WheelGameProps) {
+export function WheelGame({ onBack, onEmit, disabled = false }: WheelGameProps) {
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [resultIndex, setResultIndex] = useState<number | null>(null);
@@ -33,7 +34,7 @@ export function WheelGame({ onBack, onEmit }: WheelGameProps) {
   ).join(", ")})`;
 
   const handleSpin = () => {
-    if (spinning) return;
+    if (spinning || disabled) return;
 
     let next = Math.floor(Math.random() * WHEEL_ITEMS.length);
     if (next === resultIndex) {
@@ -157,7 +158,7 @@ export function WheelGame({ onBack, onEmit }: WheelGameProps) {
           type="button"
           className="play-cta wheel-cta"
           onClick={handleSpin}
-          disabled={spinning}
+          disabled={spinning || disabled}
         >
           {spinning ? "转动中…" : result ? "再转一次" : "开始转"}
         </button>

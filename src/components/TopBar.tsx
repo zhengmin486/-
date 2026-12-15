@@ -27,11 +27,6 @@ export function TopBar({ state, status, onStateChange }: TopBarProps) {
           </span>
         </div>
 
-        <a className="subpage-link" href="./vibe.html">
-          <span aria-hidden="true">✦</span>
-          能力工坊
-        </a>
-
         <div className="state-cluster">
           <span className="state-cluster-label">沙盒状态</span>
           <div className="state-switcher" role="group" aria-label="沙盒状态切换">

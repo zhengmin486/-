@@ -261,3 +261,13 @@ export const COLLECTIBLES: Collectible[] = [
 export function capabilityNames(ids: CapabilityId[]): string[] {
   return CAPABILITIES.filter((item) => ids.includes(item.id)).map((item) => item.name);
 }
+
+export {
+  SECTION_ORDER,
+  SECTION_META,
+  CAPABILITY_ICONS,
+  THEMES,
+  findTheme,
+  PREVIEW_STATE_ORDER,
+  PREVIEW_STATE_META,
+} from "./vibe/data";
