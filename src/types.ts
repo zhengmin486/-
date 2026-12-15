@@ -60,11 +60,23 @@ export interface StoryChoice {
   response: string;
 }
 
+export type StoryInterludeKind = "wheel" | "voice";
+
+export interface StoryInterlude {
+  id: StoryInterludeKind;
+  title: string;
+  hint: string;
+  emoji: string;
+}
+
+export type StoryInterludeResults = Record<StoryInterludeKind, string | null>;
+
 export interface StoryStep {
   id: string;
   title: string;
   paragraphs: string[];
   choices: StoryChoice[];
+  interludes?: StoryInterlude[];
 }
 
 export interface StoryAnswer {

@@ -7,19 +7,22 @@ interface VoiceCapsuleProps {
   onBack: () => void;
   onEmit: (name: string, ...args: string[]) => void;
   disabled?: boolean;
+  onComplete?: (mood: MoodCapsule) => void;
 }
 
 type StreamStatus = "idle" | "streaming" | "done";
 
 const TYPE_INTERVAL = 26;
 
-export function VoiceCapsule({ onBack, onEmit, disabled = false }: VoiceCapsuleProps) {
+export function VoiceCapsule({ onBack, onEmit, disabled = false, onComplete }: VoiceCapsuleProps) {
   const [moodId, setMoodId] = useState<string>("calm");
   const [status, setStatus] = useState<StreamStatus>("idle");
   const [typed, setTyped] = useState("");
   const [aborted, setAborted] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<number | null>(null);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   const mood = MOOD_CAPSULES.find((item) => item.id === moodId) ?? MOOD_CAPSULES[0];
 
@@ -67,6 +70,7 @@ export function VoiceCapsule({ onBack, onEmit, disabled = false }: VoiceCapsuleP
         if (abortRef.current === controller) abortRef.current = null;
         setStatus("done");
         setAborted(false);
+        onCompleteRef.current?.(nextMood);
       }
     }, TYPE_INTERVAL);
     timerRef.current = timer;

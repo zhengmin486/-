@@ -13,6 +13,8 @@ import type {
   SectionId,
   StoryAnswer,
   StoryChoice,
+  StoryInterludeKind,
+  StoryInterludeResults,
   StoryStep,
 } from "../types";
 import { VoiceCapsule } from "../vibe/components/VoiceCapsule";
@@ -33,10 +35,12 @@ interface SandboxScreenProps {
   storySteps: StoryStep[];
   storyAnswers: StoryAnswer[];
   storyAwaitingContinue: boolean;
+  storyInterludes: StoryInterludeResults;
   collectedIds: string[];
   onChoice: (stepIndex: number, step: StoryStep, choice: StoryChoice) => void;
   onContinue: () => void;
   onRestart: () => void;
+  onInterludeDone: (kind: StoryInterludeKind, result: string) => void;
   onCollect: (item: Collectible) => void;
   onRetryPreview: () => void;
   onHostEmit: (name: string, ...args: string[]) => void;
@@ -92,10 +96,12 @@ export function SandboxScreen({
   storySteps,
   storyAnswers,
   storyAwaitingContinue,
+  storyInterludes,
   collectedIds,
   onChoice,
   onContinue,
   onRestart,
+  onInterludeDone,
   onCollect,
   onRetryPreview,
   onHostEmit,
@@ -164,6 +170,11 @@ export function SandboxScreen({
     flashTimer.current = window.setTimeout(() => setFlash(null), 2200);
   };
 
+  const interludeSummary = (kind: StoryInterludeKind, result: string) =>
+    kind === "wheel" ? `今晚吃${result}` : `此刻心情 · ${result}`;
+
+  const hasInterludeResult = Boolean(storyInterludes.wheel || storyInterludes.voice);
+
   if (previewState === "skeleton") {
     return (
       <div className="screen preview-screen" data-state={state} data-preview="skeleton">
@@ -223,12 +234,14 @@ export function SandboxScreen({
             onBack={() => setPlayView("home")}
             onEmit={onHostEmit}
             disabled={!running}
+            onResult={(item) => onInterludeDone("wheel", item.label)}
           />
         ) : (
           <VoiceCapsule
             onBack={() => setPlayView("home")}
             onEmit={onHostEmit}
             disabled={!running}
+            onComplete={(mood) => onInterludeDone("voice", mood.label)}
           />
         )}
         {!running && (
@@ -290,48 +303,54 @@ export function SandboxScreen({
           </div>
         </section>
 
-        <section className="block preset-block">
-          <div className="block-head">
-            <h2>预设能力</h2>
-            <span>2 个</span>
-          </div>
-          <div className="preset-grid">
-            <button
-              type="button"
-              className="preset-card"
-              data-tone="amber"
-              disabled={!running}
-              onClick={() => setPlayView("wheel")}
-            >
-              <span className="preset-emoji" aria-hidden="true">
-                🍜
-              </span>
-              <span className="preset-copy">
-                <strong>今晚吃什么转盘</strong>
-                <span>不知道吃什么就转一下。</span>
-                <em>游戏屋 · 6 个选项</em>
-              </span>
-              <Icon name="arrowRight" size={14} />
-            </button>
-            <button
-              type="button"
-              className="preset-card"
-              data-tone="blue"
-              disabled={!running}
-              onClick={() => setPlayView("voice")}
-            >
-              <span className="preset-emoji" aria-hidden="true">
-                🎙️
-              </span>
-              <span className="preset-copy">
-                <strong>AI 情绪语音胶囊</strong>
-                <span>选一种心情，听一段语音。</span>
-                <em>能力馆 · 4 种心情</em>
-              </span>
-              <Icon name="arrowRight" size={14} />
-            </button>
-          </div>
-        </section>
+        {!hasDialogue && (
+          <section className="block preset-block">
+            <div className="block-head">
+              <h2>预设能力</h2>
+              <span>2 个</span>
+            </div>
+            <div className="preset-grid">
+              <button
+                type="button"
+                className="preset-card"
+                data-tone="amber"
+                disabled={!running}
+                onClick={() => setPlayView("wheel")}
+              >
+                <span className="preset-emoji" aria-hidden="true">
+                  🍜
+                </span>
+                <span className="preset-copy">
+                  <strong>今晚吃什么转盘</strong>
+                  <span>{storyInterludes.wheel ? `今晚吃${storyInterludes.wheel}` : "不知道吃什么就转一下。"}</span>
+                  <em>剧情插曲 · 6 个选项</em>
+                </span>
+                <Icon name="arrowRight" size={14} />
+              </button>
+              <button
+                type="button"
+                className="preset-card"
+                data-tone="blue"
+                disabled={!running}
+                onClick={() => setPlayView("voice")}
+              >
+                <span className="preset-emoji" aria-hidden="true">
+                  🎙️
+                </span>
+                <span className="preset-copy">
+                  <strong>AI 情绪语音胶囊</strong>
+                  <span>
+                    {storyInterludes.voice
+                      ? `此刻心情 · ${storyInterludes.voice}`
+                      : "选一种心情，听一段语音。"}
+                  </span>
+                  <em>剧情插曲 · 4 种心情</em>
+                </span>
+                <Icon name="arrowRight" size={14} />
+              </button>
+            </div>
+          </section>
+        )}
 
         {hasDialogue && (
           <section className="block">
@@ -362,6 +381,20 @@ export function SandboxScreen({
                         <div className="bubble bubble-reply">{picked.response}</div>
                       </>
                     )}
+                    {step.interludes && hasInterludeResult && (
+                      <div className="story-interlude-results">
+                        {step.interludes.map((item) => {
+                          const result = storyInterludes[item.id];
+                          if (!result) return null;
+                          return (
+                            <span key={item.id} className="interlude-result-chip">
+                              <span aria-hidden="true">{item.emoji}</span>
+                              {interludeSummary(item.id, result)}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -377,6 +410,40 @@ export function SandboxScreen({
                       {paragraph}
                     </p>
                   ))}
+                  {activeStep.interludes && (
+                    <div className="story-interlude-box">
+                      <div className="story-interlude-head">
+                        <span>剧情插曲</span>
+                        <small>{activeStep.interludes.length} 个</small>
+                      </div>
+                      <div className="story-interlude-grid">
+                        {activeStep.interludes.map((item) => {
+                          const result = storyInterludes[item.id];
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              className="story-interlude-card"
+                              data-done={Boolean(result)}
+                              disabled={!running}
+                              onClick={() => setPlayView(item.id)}
+                            >
+                              <span className="interlude-emoji" aria-hidden="true">
+                                {item.emoji}
+                              </span>
+                              <span className="interlude-copy">
+                                <strong>{item.title}</strong>
+                                <span>
+                                  {result ? interludeSummary(item.id, result) : item.hint}
+                                </span>
+                              </span>
+                              <Icon name={result ? "undo" : "arrowRight"} size={13} />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   <div className="choice-list">
                     {activeStep.choices.map((item) => (
                       <button

@@ -102,6 +102,7 @@ export function CreatorPanel({
   const basicsOk = titleOk && descriptionOk && SECTION_ORDER.includes(draft.section);
   const configOk =
     !validateWakeWord(draft.wakeWord) && parsedConfig.ok && draft.capabilities.length > 0;
+  const configGateOk = !validateWakeWord(draft.wakeWord) && parsedConfig.ok;
   const stepValid = [basicsOk, configOk, true];
 
   const requestTemplate = (templateId: string) => {
@@ -521,6 +522,51 @@ export function CreatorPanel({
                 <h3>确认发布</h3>
               </div>
 
+              <ul className="publish-checks" aria-label="发布前检查">
+                <li data-ok={basicsOk}>
+                  <span className="check-mark" aria-hidden="true">
+                    <Icon name={basicsOk ? "check" : "alert"} size={12} strokeWidth={2.2} />
+                  </span>
+                  <span className="check-copy">
+                    <strong>基础信息完整</strong>
+                    <small>
+                      {SECTION_META[draft.section].label} · {draft.icon} · {findTheme(draft.themeId).label}
+                    </small>
+                  </span>
+                </li>
+                <li data-ok={configGateOk}>
+                  <span className="check-mark" aria-hidden="true">
+                    <Icon name={configGateOk ? "check" : "alert"} size={12} strokeWidth={2.2} />
+                  </span>
+                  <span className="check-copy">
+                    <strong>唤醒词与 JSON 配置通过</strong>
+                    <small>{configSummary || "玩法配置未通过"}</small>
+                  </span>
+                </li>
+                <li data-ok={draft.capabilities.length > 0}>
+                  <span className="check-mark" aria-hidden="true">
+                    <Icon
+                      name={draft.capabilities.length > 0 ? "check" : "alert"}
+                      size={12}
+                      strokeWidth={2.2}
+                    />
+                  </span>
+                  <span className="check-copy">
+                    <strong>互动能力已启用</strong>
+                    <small>{enabledNames.join(" · ") || "尚未启用互动能力"}</small>
+                  </span>
+                </li>
+                <li data-ok={true}>
+                  <span className="check-mark" aria-hidden="true">
+                    <Icon name="check" size={12} strokeWidth={2.2} />
+                  </span>
+                  <span className="check-copy">
+                    <strong>预设能力已融入剧情</strong>
+                    <small>转盘 · 语音胶囊 · 第 1 步剧情插曲</small>
+                  </span>
+                </li>
+              </ul>
+
               <div className="review">
                 <div className="review-row">
                   <span className="review-label">能力名称</span>
@@ -560,7 +606,7 @@ export function CreatorPanel({
                     )}
                     <span className="review-tag">
                       <Icon name="check" size={11} strokeWidth={2.4} />
-                      预设能力 · 2
+                      剧情插曲 · 转盘 / 语音
                     </span>
                   </div>
                 </div>

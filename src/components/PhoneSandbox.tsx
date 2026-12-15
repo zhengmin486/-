@@ -18,6 +18,8 @@ import type {
   SectionId,
   StoryAnswer,
   StoryChoice,
+  StoryInterludeKind,
+  StoryInterludeResults,
   StoryStep,
 } from "../types";
 import { SandboxScreen } from "./SandboxScreen";
@@ -36,10 +38,12 @@ interface PhoneSandboxProps {
   storySteps: StoryStep[];
   storyAnswers: StoryAnswer[];
   storyAwaitingContinue: boolean;
+  storyInterludes: StoryInterludeResults;
   collectedIds: string[];
   onChoice: (stepIndex: number, step: StoryStep, choice: StoryChoice) => void;
   onContinue: () => void;
   onRestart: () => void;
+  onInterludeDone: (kind: StoryInterludeKind, result: string) => void;
   onCollect: (item: Collectible) => void;
   onPreviewChange: (next: PreviewState) => void;
   onRetryPreview: () => void;
@@ -60,10 +64,12 @@ export function PhoneSandbox({
   storySteps,
   storyAnswers,
   storyAwaitingContinue,
+  storyInterludes,
   collectedIds,
   onChoice,
   onContinue,
   onRestart,
+  onInterludeDone,
   onCollect,
   onPreviewChange,
   onRetryPreview,
@@ -156,10 +162,12 @@ export function PhoneSandbox({
               storySteps={storySteps}
               storyAnswers={storyAnswers}
               storyAwaitingContinue={storyAwaitingContinue}
+              storyInterludes={storyInterludes}
               collectedIds={collectedIds}
               onChoice={onChoice}
               onContinue={onContinue}
               onRestart={onRestart}
+              onInterludeDone={onInterludeDone}
               onCollect={onCollect}
               onRetryPreview={onRetryPreview}
               onHostEmit={onHostEmit}

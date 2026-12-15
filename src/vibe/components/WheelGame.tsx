@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { WHEEL_ITEMS } from "../data";
+import type { WheelItem } from "../types";
 import { Icon } from "./Icon";
 
 interface WheelGameProps {
   onBack: () => void;
   onEmit: (name: string, ...args: string[]) => void;
   disabled?: boolean;
+  onResult?: (item: WheelItem) => void;
 }
 
 const SLICE = 360 / WHEEL_ITEMS.length;
@@ -15,7 +17,7 @@ function easeOutQuart(progress: number): number {
   return 1 - Math.pow(1 - progress, 4);
 }
 
-export function WheelGame({ onBack, onEmit, disabled = false }: WheelGameProps) {
+export function WheelGame({ onBack, onEmit, disabled = false, onResult }: WheelGameProps) {
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [resultIndex, setResultIndex] = useState<number | null>(null);
@@ -56,6 +58,7 @@ export function WheelGame({ onBack, onEmit, disabled = false }: WheelGameProps) 
       setRotation(targetRotation);
       setResultIndex(next);
       const item = WHEEL_ITEMS[next];
+      onResult?.(item);
       onEmit("haptic", "light");
       onEmit("setMood", "happy");
       onEmit("toast", `今晚吃${item.label}！`);
@@ -81,6 +84,7 @@ export function WheelGame({ onBack, onEmit, disabled = false }: WheelGameProps) 
       setSpinning(false);
       setResultIndex(next);
       const item = WHEEL_ITEMS[next];
+      onResult?.(item);
       onEmit("setMood", "happy");
       onEmit("toast", `今晚吃${item.label}！`);
     };

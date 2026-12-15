@@ -24,6 +24,8 @@ import type {
   SdkEvent,
   StoryAnswer,
   StoryChoice,
+  StoryInterludeKind,
+  StoryInterludeResults,
   StoryStep,
 } from "./types";
 
@@ -153,6 +155,10 @@ function App() {
   const [previewState, setPreviewState] = useState<PreviewState>("normal");
   const [storyAnswers, setStoryAnswers] = useState<StoryAnswer[]>([]);
   const [storyAwaitingContinue, setStoryAwaitingContinue] = useState(false);
+  const [storyInterludes, setStoryInterludes] = useState<StoryInterludeResults>({
+    wheel: null,
+    voice: null,
+  });
   const [collectedIds, setCollectedIds] = useState<string[]>([]);
 
   const [events, setEvents] = useState<SdkEvent[]>([]);
@@ -213,6 +219,7 @@ function App() {
       if (id === "dialogue") {
         setStoryAnswers([]);
         setStoryAwaitingContinue(false);
+        setStoryInterludes({ wheel: null, voice: null });
       }
       if (id === "collect") setCollectedIds([]);
     } else {
@@ -301,6 +308,7 @@ function App() {
     setPreviewState("normal");
     setStoryAnswers([]);
     setStoryAwaitingContinue(false);
+    setStoryInterludes({ wheel: null, voice: null });
     setCollectedIds([]);
     setSandboxState("running");
 
@@ -371,10 +379,24 @@ function App() {
     if (sandboxState !== "running" || storyAnswers.length === 0) return;
     setStoryAnswers([]);
     setStoryAwaitingContinue(false);
+    setStoryInterludes({ wheel: null, voice: null });
     logEvent("dialogue", "dialogue.story_restarted", [
       ["story", draft.title.trim() || "未命名作品"],
     ]);
   };
+
+  const finishInterlude = useCallback(
+    (kind: StoryInterludeKind, result: string) => {
+      setStoryInterludes((current) =>
+        current[kind] === result ? current : { ...current, [kind]: result },
+      );
+      logEvent("dialogue", "dialogue.interlude_finished", [
+        ["type", kind === "wheel" ? "转盘" : "语音胶囊"],
+        ["result", result],
+      ]);
+    },
+    [logEvent],
+  );
 
   const collectItem = (item: Collectible) => {
     if (sandboxState !== "running") return;
@@ -426,10 +448,12 @@ function App() {
           storySteps={STORY_STEPS}
           storyAnswers={storyAnswers}
           storyAwaitingContinue={storyAwaitingContinue}
+          storyInterludes={storyInterludes}
           collectedIds={collectedIds}
           onChoice={chooseStory}
           onContinue={continueStory}
           onRestart={restartStory}
+          onInterludeDone={finishInterlude}
           onCollect={collectItem}
           onPreviewChange={changePreviewState}
           onRetryPreview={retryPreview}

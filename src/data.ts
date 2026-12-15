@@ -64,6 +64,20 @@ export const STORY_STEPS: StoryStep[] = [
       "雨刚停，街角还留着浅浅的水洼。便利店的灯把地面照成暖黄色，远处传来电车驶过的声音。",
       "你注意到店门口蹲着一只湿漉漉的小猫，正躲在一个旧纸箱里抬头看你。",
     ],
+    interludes: [
+      {
+        id: "wheel",
+        title: "今晚吃什么转盘",
+        hint: "雨停后，顺手决定今晚吃什么。",
+        emoji: "🍜",
+      },
+      {
+        id: "voice",
+        title: "AI 情绪语音胶囊",
+        hint: "听听此刻的心情旁白。",
+        emoji: "🎙️",
+      },
+    ],
     choices: [
       {
         id: "crouch",
