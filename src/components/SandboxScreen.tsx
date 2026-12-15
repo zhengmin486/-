@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { COLLECTIBLES, SANDBOX_STATE_META, STORY } from "../data";
-import type { CapabilityId, Collectible, SandboxState, StoryChoice } from "../types";
+import { COLLECTIBLES, SANDBOX_STATE_META } from "../data";
+import type {
+  CapabilityId,
+  Collectible,
+  SandboxState,
+  StoryAnswer,
+  StoryChoice,
+  StoryStep,
+} from "../types";
 import { Icon } from "./Icon";
 
 interface SandboxScreenProps {
@@ -9,10 +16,12 @@ interface SandboxScreenProps {
   capabilities: CapabilityId[];
   state: SandboxState;
   published: boolean;
-  choiceId: string | null;
+  storySteps: StoryStep[];
+  storyAnswers: StoryAnswer[];
+  storyAwaitingContinue: boolean;
   collectedIds: string[];
-  storyChoices: StoryChoice[];
-  onChoice: (choice: StoryChoice) => void;
+  onChoice: (stepIndex: number, step: StoryStep, choice: StoryChoice) => void;
+  onContinue: () => void;
   onRestart: () => void;
   onCollect: (item: Collectible) => void;
 }
@@ -33,7 +42,15 @@ function StatusIcons() {
         <rect x="9.2" y="3" width="3" height="8" rx="1" />
         <rect x="13.8" y="0.6" width="3" height="10.4" rx="1" />
       </svg>
-      <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+      <svg
+        width="15"
+        height="11"
+        viewBox="0 0 15 11"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      >
         <path d="M1.2 3.6a9.6 9.6 0 0 1 12.6 0" />
         <path d="M3.6 6.1a6.2 6.2 0 0 1 7.8 0" />
         <path d="M6.1 8.6a2.8 2.8 0 0 1 2.8 0" />
@@ -51,10 +68,12 @@ export function SandboxScreen({
   capabilities,
   state,
   published,
-  choiceId,
+  storySteps,
+  storyAnswers,
+  storyAwaitingContinue,
   collectedIds,
-  storyChoices,
   onChoice,
+  onContinue,
   onRestart,
   onCollect,
 }: SandboxScreenProps) {
@@ -62,8 +81,20 @@ export function SandboxScreen({
   const meta = SANDBOX_STATE_META[state];
   const hasDialogue = capabilities.includes("dialogue");
   const hasCollect = capabilities.includes("collect");
-  const choice = storyChoices.find((item) => item.id === choiceId) ?? null;
   const allCollected = collectedIds.length === COLLECTIBLES.length;
+  const totalSteps = storySteps.length;
+  const allAnswered = storyAnswers.length >= totalSteps;
+  const finished = allAnswered && !storyAwaitingContinue;
+  const activeStepIndex = storyAnswers.length;
+  const activeStep =
+    !storyAwaitingContinue && !allAnswered ? storySteps[activeStepIndex] : null;
+  const progressStep = finished
+    ? totalSteps
+    : storyAnswers.length + (storyAwaitingContinue ? 0 : 1);
+  const progressLabel = finished
+    ? "已完成"
+    : `第 ${Math.min(progressStep, totalSteps)}/${totalSteps} 步`;
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const flashTimer = useRef<number | null>(null);
@@ -81,14 +112,18 @@ export function SandboxScreen({
     setFlash(null);
   }, [running]);
 
-  // 选择后把对话区滚动到反馈位置，模拟真实应用的“新消息”行为。
+  // 每次选择或继续后，把剧情滚动到最新内容，模拟真实应用的新消息行为。
   useEffect(() => {
-    if (!choice) return;
     const node = scrollRef.current;
     if (!node) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    node.scrollTo({ top: node.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
-  }, [choice]);
+    const behavior = reduceMotion ? "auto" : "smooth";
+    if (storyAnswers.length === 0 && !storyAwaitingContinue) {
+      node.scrollTo({ top: 0, behavior });
+      return;
+    }
+    node.scrollTo({ top: node.scrollHeight, behavior });
+  }, [storyAnswers.length, storyAwaitingContinue]);
 
   const handleCollect = (item: Collectible) => {
     if (!running || collectedIds.includes(item.id)) return;
@@ -140,48 +175,100 @@ export function SandboxScreen({
           <section className="block">
             <div className="block-head">
               <h2>剧情</h2>
-              <span>{choice ? "已选择" : "选择一个回应"}</span>
+              <span>{progressLabel}</span>
             </div>
 
-            <div className="chat">
-              {STORY.paragraphs.map((paragraph) => (
-                <p className="narration" key={paragraph}>
-                  {paragraph}
-                </p>
-              ))}
-              {choice && (
-                <>
-                  <div className="bubble bubble-user">{choice.label}</div>
-                  <div className="bubble bubble-reply">{choice.response}</div>
+            <div className="chat story-thread">
+              {storyAnswers.map((answer, index) => {
+                const step = storySteps[index];
+                if (!step) return null;
+                const picked = step.choices.find((item) => item.id === answer.choiceId);
+                return (
+                  <div className="story-turn" key={step.id}>
+                    <div className="story-step-head">
+                      <span>第 {index + 1} 步</span>
+                      <strong>{step.title}</strong>
+                    </div>
+                    {step.paragraphs.map((paragraph) => (
+                      <p className="narration" key={paragraph}>
+                        {paragraph}
+                      </p>
+                    ))}
+                    {picked && (
+                      <>
+                        <div className="bubble bubble-user">{picked.label}</div>
+                        <div className="bubble bubble-reply">{picked.response}</div>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+
+              {activeStep && (
+                <div className="story-turn story-turn-active">
+                  <div className="story-step-head">
+                    <span>第 {activeStepIndex + 1} 步</span>
+                    <strong>{activeStep.title}</strong>
+                  </div>
+                  {activeStep.paragraphs.map((paragraph) => (
+                    <p className="narration" key={paragraph}>
+                      {paragraph}
+                    </p>
+                  ))}
+                  <div className="choice-list">
+                    {activeStep.choices.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className="choice-btn"
+                        disabled={!running}
+                        onClick={() => onChoice(activeStepIndex, activeStep, item)}
+                      >
+                        <span>{item.label}</span>
+                        <Icon name="arrowRight" size={13} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {storyAwaitingContinue && (
+                <button
+                  type="button"
+                  className="continue-btn"
+                  disabled={!running}
+                  onClick={onContinue}
+                >
+                  <span>{allAnswered ? "完成故事" : "继续"}</span>
+                  <Icon
+                    name={allAnswered ? "check" : "arrowRight"}
+                    size={14}
+                    strokeWidth={2.2}
+                  />
+                </button>
+              )}
+
+              {finished && (
+                <div className="story-finish" role="status">
+                  <span className="story-finish-icon" aria-hidden="true">
+                    <Icon name="check" size={14} strokeWidth={2.4} />
+                  </span>
+                  <div className="story-finish-copy">
+                    <strong>故事完成</strong>
+                    <span>{totalSteps} 步都走完了，换个选择再看看。</span>
+                  </div>
                   <button
                     type="button"
-                    className="restart-btn"
+                    className="restart-btn story-restart"
                     disabled={!running}
                     onClick={onRestart}
                   >
                     <Icon name="undo" size={12} />
                     重新体验
                   </button>
-                </>
+                </div>
               )}
             </div>
-
-            {!choice && (
-              <div className="choice-list">
-                {storyChoices.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="choice-btn"
-                    disabled={!running}
-                    onClick={() => onChoice(item)}
-                  >
-                    <span>{item.label}</span>
-                    <Icon name="arrowRight" size={13} />
-                  </button>
-                ))}
-              </div>
-            )}
           </section>
         )}
 
@@ -239,8 +326,7 @@ export function SandboxScreen({
             <p>去左侧开启一项能力吧。</p>
           </section>
         )}
-
-        </div>
+      </div>
 
       {!running && (
         <div className="lock-bar">

@@ -58,7 +58,7 @@ npm run preview # 本地预览 dist/ 构建产物
 
 ### 3. 两项互动能力
 
-**互动对话**：两段旁白 + 三个选项。选择后旁白下方依次出现「用户气泡（所选选项）」和「回复气泡（对应反馈）」，三个选项对应三段完全不同的剧情结果；提供「重新体验」按钮回到选项状态。选择后对话区会自动滚到最新内容。
+**互动对话**：8 步连续剧情（雨停之后 → 旧项圈 → 先做点什么 → 它叫年糕 → 寻猫启事 → 跟我走吗 → 巷口的灯 → 雨后的告别），每步提供 3 个选项。选择后依次出现「用户气泡（所选选项）」和「回复气泡（对应反馈）」，三个选项对应三段不同的即时结果；阅读后点「继续」进入下一步，第 8 步点「完成故事」后展示完成卡片与「重新体验」按钮。选择、继续和重新体验时，手机内剧情区都会自动滚到最新内容，顶部同步显示当前步数进度。
 
 **点击收集**：三个可收集物（雨滴徽章 / 旧车票 / 玻璃弹珠），点击后物件卡片变绿、图标变成对勾、状态变为「已收集」，卡片标题处出现「获得「雨滴徽章」」的绿色行内提示，物件有一次弹跳动画；已收集的物件被 `disabled` 锁死，无法重复获得。计数同步显示为 `1/3 已收集`，收集完三件后变为「全部集齐」，底部标签栏的「收集」角标同步更新。
 
@@ -142,7 +142,7 @@ interface SdkEvent {
 }
 ```
 
-能力、剧情、收集物、状态文案都是 `data.ts` 里的常量数据：能力用 ID 判断是否启用，不依赖展示名称；剧情的三个选项各自带 `response` 字段，保证不同选项有可辨认的结果；收集物带 `id / name / hint / icon`。
+能力、剧情、收集物、状态文案都是 `data.ts` 里的常量数据：能力用 ID 判断是否启用，不依赖展示名称；剧情用 `STORY_STEPS` 定义 8 个 `StoryStep`，每步的 3 个选项各自带 `response` 字段，保证不同选项有可辨认的结果；收集物带 `id / name / hint / icon`。
 
 ### 2. 状态归谁管
 
@@ -155,11 +155,12 @@ interface SdkEvent {
 | `errors` / `notice` | `FormErrors` / `string` | 字段级错误与步骤提示 |
 | `publishedAt` / `publishedSnapshot` | `string \| null` / `Draft \| null` | 发布时间与发布时的草稿快照，比较当前草稿与快照推导 `PublishStatus`（改回原内容会自动恢复为已发布） |
 | `sandboxState` | `SandboxState` | 四种沙盒状态 |
-| `choiceId` | `string \| null` | 已选剧情选项，`null` 表示未选择 |
+| `storyAnswers` | `StoryAnswer[]` | 已完成的剧情选择（步 ID + 选项 ID），长度即当前进度 |
+| `storyAwaitingContinue` | `boolean` | 已选择但尚未点「继续 / 完成故事」的暂停阶段 |
 | `collectedIds` | `string[]` | 已收集物件 ID |
 | `events` | `SdkEvent[]` | 事件日志，写入时 `slice(0, 30)` |
 
-`events`、`sandboxState`、`choiceId`、`collectedIds` 是相互独立的切片：切换状态不会重置进度，发布才重置进度，关闭某项能力时只清理该能力的进度，避免出现「能力没开却留着收集记录」的脏数据。
+`events`、`sandboxState`、`storyAnswers`、`storyAwaitingContinue`、`collectedIds` 是相互独立的切片：切换状态不会重置进度（暂停后继续仍停留在当前步和当前反馈），发布才重置进度，关闭某项能力时只清理该能力的进度，避免出现「能力没开却留着收集记录」的脏数据。
 
 `PublishStatus` 不是独立状态，而是比较当前草稿与 `publishedSnapshot` 推导出来的，因此不会出现「已发布」与「有改动」同时为真的情况，也不会在用户把内容改回发布版本后仍停留在「有修改未发布」。
 
@@ -179,14 +180,14 @@ App（唯一状态源）
 ├── CreatorPanel    ← draft, step, errors, notice, status, publishedAt,
 │                     onFieldChange, onToggleCapability, onStepChange, onNext, onBack, onPublish
 ├── PhoneSandbox    ← title, description, capabilities, state, published,
-│                     choiceId, collectedIds, storyChoices,
-│                     onChoice, onRestart, onCollect
+│                     storySteps, storyAnswers, storyAwaitingContinue, collectedIds,
+│                     onChoice, onContinue, onRestart, onCollect
 │   └── SandboxScreen ← 同上（继续向下透传）
 └── EventLogPanel   ← events, onClear
 ```
 
 - **受控组件**：输入框不持有内部状态，`onChange` 直接把补丁交给 `onFieldChange`，由 `App` 合并到 `draft`，所以左侧输入和右侧手机始终读同一份数据。
-- **交互回传**：`SandboxScreen` 不直接改状态，也不写日志，只调用父级的 `onChoice / onRestart / onCollect`；`App` 在回调里先判断 `sandboxState === "running"`，再更新进度并调用 `logEvent`。状态守卫放在回调里，而不是只靠按钮 `disabled`，双层拦截。
+- **交互回传**：`SandboxScreen` 不直接改状态，也不写日志，只调用父级的 `onChoice / onContinue / onRestart / onCollect`；`App` 在回调里先判断 `sandboxState === "running"`，再更新进度并调用 `logEvent`。状态守卫放在回调里，而不是只靠按钮 `disabled`，双层拦截。
 - **只存在于局部的状态**：手机里的「获得「XX」」提示、对话自动滚动，属于纯展示状态，留在 `SandboxScreen` 内部，不进 `App`；手机缩放在 `usePhoneScale` 里，只与容器尺寸有关。
 
 ---
@@ -218,7 +219,7 @@ const logEvent = useCallback(
 | --- | --- | --- |
 | `sdk.init` | 首次挂载 | `env=local-mock, version=1.0.0, viewport=375x812` |
 | `sandbox.state_changed` | 切换状态 / 发布后自动运行 | `from=待机, to=运行` |
-| `dialogue.choice_selected` | 运行状态下选择选项 | `story=雨后的街角, choice=蹲下来看看小猫, result=cat` |
+| `dialogue.choice_selected` | 运行状态下选择选项 | `story=雨后的街角, step=1/8, choice=蹲下来看看小猫, result=crouch` |
 | `dialogue.story_restarted` | 运行状态下点击重新体验 | `story=雨后的街角` |
 | `collect.item_collected` | 运行状态下成功收集 | `item=雨滴徽章, progress=1/3` |
 | `project.published` | 发布成功 | `title=雨后的街角, capabilities=互动对话 / 点击收集` |
@@ -241,7 +242,7 @@ const logEvent = useCallback(
 - 三步创建流程、字段校验、步骤导航的越级拦截。
 - 名称 / 简介 / 能力配置与手机预览实时同步。
 - 375 × 812 固定逻辑视口 + 外框按宽度缩放。
-- 互动对话（三分支 + 重新体验）与点击收集（三物件 + 不可重复）。
+- 互动对话（8 步剧情、每步 3 个选项 + 继续 + 重新体验）与点击收集（三物件 + 不可重复）。
 - 待机 / 编辑 / 运行 / 暂停四态，运行可交互、暂停保留进度。
 - 本地 SDK 事件日志：初始化、状态变化、对话选择、收集成功、发布成功，30 条上限与清空。
 
@@ -267,7 +268,7 @@ const logEvent = useCallback(
 ### 2. 「撑满空白」的布局优化反而更难看
 
 - **初版实现**：当只启用一项能力时，手机内容不足一屏，底部留出大片灰色空白。AI 的处理是给最后一个卡片加 `flex: 1 0 auto`，并把选项列表改成 `margin-top: auto` 推到底部。
-- **现象**：关闭「点击收集」后截图中，剧情卡片被拉高到接近整屏，旁白和三个选项之间出现约 200px 的空档，视觉上像内容丢失，比原来的留白更糟。
+- **现象**：关闭「点击收集」后截图中，剧情卡片被拉高到接近整屏，旁白和选项列表之间出现约 200px 的空档，视觉上像内容丢失，比原来的留白更糟。
 - **判断与修复**：这是「为了填满而填满」的典型错误。判断标准应该是内容是否还需要呼吸感，而不是容器是否被填满。于是回退这两条样式，改用更轻的手段让短内容也不显得突兀（保留卡片边界 + 底部备案文案），并接受「内容少就留白」这一移动端常见形态。
 - **经验**：AI 很容易用「填满容器」来解决留白问题，实际效果必须回到截图判断，不能只看代码是否合理。
 

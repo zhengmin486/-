@@ -51,6 +51,18 @@ export interface StoryChoice {
   response: string;
 }
 
+export interface StoryStep {
+  id: string;
+  title: string;
+  paragraphs: string[];
+  choices: StoryChoice[];
+}
+
+export interface StoryAnswer {
+  stepId: string;
+  choiceId: string;
+}
+
 export interface Collectible {
   id: string;
   name: string;

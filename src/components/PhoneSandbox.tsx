@@ -1,6 +1,13 @@
 import { FRAME_HEIGHT, FRAME_WIDTH, PHONE_HEIGHT, PHONE_WIDTH, SANDBOX_STATE_META } from "../data";
 import { usePhoneScale } from "../hooks/usePhoneScale";
-import type { CapabilityId, Collectible, SandboxState, StoryChoice } from "../types";
+import type {
+  CapabilityId,
+  Collectible,
+  SandboxState,
+  StoryAnswer,
+  StoryChoice,
+  StoryStep,
+} from "../types";
 import { SandboxScreen } from "./SandboxScreen";
 
 interface PhoneSandboxProps {
@@ -9,10 +16,12 @@ interface PhoneSandboxProps {
   capabilities: CapabilityId[];
   state: SandboxState;
   published: boolean;
-  choiceId: string | null;
+  storySteps: StoryStep[];
+  storyAnswers: StoryAnswer[];
+  storyAwaitingContinue: boolean;
   collectedIds: string[];
-  storyChoices: StoryChoice[];
-  onChoice: (choice: StoryChoice) => void;
+  onChoice: (stepIndex: number, step: StoryStep, choice: StoryChoice) => void;
+  onContinue: () => void;
   onRestart: () => void;
   onCollect: (item: Collectible) => void;
 }
@@ -23,10 +32,12 @@ export function PhoneSandbox({
   capabilities,
   state,
   published,
-  choiceId,
+  storySteps,
+  storyAnswers,
+  storyAwaitingContinue,
   collectedIds,
-  storyChoices,
   onChoice,
+  onContinue,
   onRestart,
   onCollect,
 }: PhoneSandboxProps) {
@@ -68,10 +79,12 @@ export function PhoneSandbox({
               capabilities={capabilities}
               state={state}
               published={published}
-              choiceId={choiceId}
+              storySteps={storySteps}
+              storyAnswers={storyAnswers}
+              storyAwaitingContinue={storyAwaitingContinue}
               collectedIds={collectedIds}
-              storyChoices={storyChoices}
               onChoice={onChoice}
+              onContinue={onContinue}
               onRestart={onRestart}
               onCollect={onCollect}
             />

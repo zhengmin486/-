@@ -3,7 +3,7 @@ import { CreatorPanel } from "./components/CreatorPanel";
 import { EventLogPanel } from "./components/EventLogPanel";
 import { PhoneSandbox } from "./components/PhoneSandbox";
 import { TopBar } from "./components/TopBar";
-import { CAPABILITIES, COLLECTIBLES, MAX_EVENTS, SANDBOX_STATE_META, STORY } from "./data";
+import { CAPABILITIES, COLLECTIBLES, MAX_EVENTS, SANDBOX_STATE_META, STORY_STEPS } from "./data";
 import type {
   CapabilityId,
   Collectible,
@@ -13,7 +13,9 @@ import type {
   PublishStatus,
   SandboxState,
   SdkEvent,
+  StoryAnswer,
   StoryChoice,
+  StoryStep,
 } from "./types";
 
 const INITIAL_DRAFT: Draft = {
@@ -96,7 +98,8 @@ function App() {
   const [publishedSnapshot, setPublishedSnapshot] = useState<Draft | null>(null);
 
   const [sandboxState, setSandboxState] = useState<SandboxState>("idle");
-  const [choiceId, setChoiceId] = useState<string | null>(null);
+  const [storyAnswers, setStoryAnswers] = useState<StoryAnswer[]>([]);
+  const [storyAwaitingContinue, setStoryAwaitingContinue] = useState(false);
   const [collectedIds, setCollectedIds] = useState<string[]>([]);
 
   const [events, setEvents] = useState<SdkEvent[]>([]);
@@ -153,7 +156,10 @@ function App() {
         capabilities: current.capabilities.filter((item) => item !== id),
       }));
       // 关闭能力时清掉该能力的进度，避免出现“未启用的能力还留着收集记录”的状态。
-      if (id === "dialogue") setChoiceId(null);
+      if (id === "dialogue") {
+        setStoryAnswers([]);
+        setStoryAwaitingContinue(false);
+      }
       if (id === "collect") setCollectedIds([]);
     } else {
       setDraft((current) => ({ ...current, capabilities: [...current.capabilities, id] }));
@@ -206,7 +212,8 @@ function App() {
     setNotice("");
     setPublishedAt(stamp);
     setPublishedSnapshot(normalizeDraft(draft));
-    setChoiceId(null);
+    setStoryAnswers([]);
+    setStoryAwaitingContinue(false);
     setCollectedIds([]);
     setSandboxState("running");
 
@@ -230,19 +237,28 @@ function App() {
     ]);
   };
 
-  const chooseStory = (choice: StoryChoice) => {
+  const chooseStory = (stepIndex: number, step: StoryStep, choice: StoryChoice) => {
     if (sandboxState !== "running") return;
-    setChoiceId(choice.id);
+    if (storyAwaitingContinue || storyAnswers.length !== stepIndex) return;
+    setStoryAnswers((current) => [...current, { stepId: step.id, choiceId: choice.id }]);
+    setStoryAwaitingContinue(true);
     logEvent("dialogue", "dialogue.choice_selected", [
       ["story", draft.title.trim() || "未命名作品"],
+      ["step", `${stepIndex + 1}/${STORY_STEPS.length}`],
       ["choice", choice.label],
       ["result", choice.id],
     ]);
   };
 
+  const continueStory = () => {
+    if (sandboxState !== "running" || !storyAwaitingContinue) return;
+    setStoryAwaitingContinue(false);
+  };
+
   const restartStory = () => {
-    if (sandboxState !== "running" || !choiceId) return;
-    setChoiceId(null);
+    if (sandboxState !== "running" || storyAnswers.length === 0) return;
+    setStoryAnswers([]);
+    setStoryAwaitingContinue(false);
     logEvent("dialogue", "dialogue.story_restarted", [
       ["story", draft.title.trim() || "未命名作品"],
     ]);
@@ -287,10 +303,12 @@ function App() {
           capabilities={draft.capabilities}
           state={sandboxState}
           published={status === "published"}
-          choiceId={choiceId}
+          storySteps={STORY_STEPS}
+          storyAnswers={storyAnswers}
+          storyAwaitingContinue={storyAwaitingContinue}
           collectedIds={collectedIds}
-          storyChoices={STORY.choices}
           onChoice={chooseStory}
+          onContinue={continueStory}
           onRestart={restartStory}
           onCollect={collectItem}
         />
