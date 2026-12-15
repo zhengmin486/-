@@ -298,3 +298,106 @@ h1 span { color: var(--accent); }
 @media (max-width: 600px) { .workspace { width: calc(100% - 28px); margin-top: 26px; } .proto-panel { padding: 16px; } .proto-nav { flex-direction: column; border-bottom: 0; } .nav-tab { justify-content: flex-start; border: 1px solid #eee; border-radius: 8px; } .phone-frame { width: 100%; } }
 
 .capability-placeholder { margin: 20px 0; padding: 22px 14px; border: 1px dashed #e1ddec; border-radius: 10px; color: #9995a5; background: #fbfaff; font-size: 12px; text-align: center; }
+
+
+/* 手机沙盒：外框与固定逻辑视口分离，窄屏只缩放外层展示。 */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.topbar-right .draft-tag { margin-left: 0; }
+
+.phone-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.phone-frame {
+  width: 389px;
+  height: 826px;
+  max-width: none;
+  flex: 0 0 389px;
+  margin: 0;
+  padding: 7px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 34px;
+  background: #292832;
+  box-shadow: 0 18px 42px rgba(30,25,55,.16);
+  transform-origin: top center;
+}
+
+.phone-viewport {
+  width: 375px;
+  height: 812px;
+  overflow: hidden;
+  border-radius: 27px;
+  background: #fff;
+}
+
+.sandbox-state-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  color: #777b88;
+  background: #f7f6fa;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.sandbox-state-note strong {
+  flex: 0 0 auto;
+  color: #7357e8;
+  font-size: 11px;
+}
+
+.sandbox-state-note[data-state="运行"] {
+  color: #24764f;
+  background: #edf8f1;
+}
+
+.sandbox-state-note[data-state="运行"] strong { color: #24764f; }
+.sandbox-state-note[data-state="暂停"] { color: #94651c; background: #fff8e9; }
+.sandbox-state-note[data-state="暂停"] strong { color: #94651c; }
+
+.sandbox-interaction-hint {
+  margin: 12px 0 0;
+  color: #9995a5;
+  font-size: 10px;
+  text-align: center;
+}
+
+.collect-demo:disabled,
+.story-choice:disabled,
+.story-restart:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+.collect-demo.is-collected {
+  border-style: solid;
+  border-color: #b9dfc8;
+  color: #24764f;
+  background: #f0faf3;
+}
+
+.story-preview.is-disabled .story-choice-list,
+.story-preview.is-disabled .story-restart { opacity: .65; }
+
+@media (max-width: 600px) {
+  .topbar { gap: 8px; }
+  .topbar-right { gap: 6px; }
+  .topbar-right .proto-switch { gap: 4px; }
+  .topbar-right .switch-chip { min-height: 28px; padding: 4px 7px; font-size: 10px; }
+  .topbar-right .draft-tag { display: none; }
+  .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+}
