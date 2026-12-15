@@ -1,6 +1,9 @@
 # 小小世界 · 创作者发布台与手机沙盒预览器
 
-一个面向「Vibe Coding」场景的前端作品：左侧完成三步创作配置，右侧在 375 × 812 的手机沙盒里实时预览并真实体验两项互动能力，顶部切换四种沙盒状态，底部持续输出本地模拟的 SDK 事件日志。
+一个面向「Vibe Coding」场景的前端作品，包含两个可互相跳转的页面入口：
+
+- **主页（`index.html`）**：初版创作者发布台。左侧完成三步创作配置，右侧在 375 × 812 的手机沙盒里实时预览并体验《雨后的街角》（互动对话 + 点击收集），顶部切换待机 / 编辑 / 运行 / 暂停四态，底部持续输出本地模拟的 SDK 事件日志。手机作品卡使用 `public/rainy-street.jpg` 作为封面。
+- **子界面（`vibe.html`）**：「能力工坊」进阶版。按招聘测试卷要求重构：三步创建能力模块（基础信息 + 唤醒词与结构化 JSON 配置 + 发布前门禁）、未保存二次确认、手机内两个可玩预设能力（今晚吃什么转盘、AI 情绪语音胶囊）、四态调试预览与宿主 SDK `emit(...)` 事件条。
 
 项目是纯前端实现，没有后端、数据库和账号体系，也不接入真实 AI 接口或外部 SDK。所有交互与事件都在浏览器里完成，启动即可演示。
 
@@ -11,13 +14,15 @@
 环境要求：Node.js 22.12+ 与 npm（开发环境为 Node 22.23）。
 
 ```bash
-npm install     # 安装依赖
-npm run dev     # 启动开发服务器，默认 http://localhost:5173
-npm run build   # 生产构建：先执行 TypeScript 项目检查，再由 Vite 打包到 dist/
+npm ci          # 按 package-lock.json 精确安装依赖（或 npm install）
+npm run dev     # 启动开发服务器
+                #   主页：   http://localhost:5173/
+                #   子界面： http://localhost:5173/vibe.html
+npm run build   # 生产构建：tsc -b + Vite 多页面打包到 dist/（含 index.html 与 vibe.html）
 npm run preview # 本地预览 dist/ 构建产物
 ```
 
-构建命令 `npm run build` 会先跑 `tsc -b`，类型错误会直接中断构建；验证过的产物位于 `dist/`。
+构建命令 `npm run build` 会先跑 `tsc -b`，类型错误会直接中断构建；验证过的产物位于 `dist/`，两个入口页面彼此都有顶部跳转按钮。
 
 ---
 
@@ -27,7 +32,7 @@ npm run preview # 本地预览 dist/ 构建产物
 | --- | --- |
 | React 19 + TypeScript | 组件、状态管理与类型约束 |
 | Vite | 开发服务器与生产构建 |
-| 原生 CSS（单一 `style.css`） | 布局、视觉系统、手机界面与动效 |
+| 原生 CSS（`src/style.css` 主页 + `src/vibe/style.css` 子界面） | 布局、视觉系统、手机界面与动效 |
 | ResizeObserver + transform | 手机外框按可用宽度缩放 |
 | `useState` / `useRef` / `useCallback` / `useEffect` | 全部状态与副作用，无额外状态库 |
 
@@ -72,32 +77,43 @@ npm run preview # 本地预览 dist/ 构建产物
 
 底部固定区域，记录五类事件：`sdk.init`、`sandbox.state_changed`、`dialogue.choice_selected`、`collect.item_collected`、`project.published`。每条包含时间（`HH:MM:SS`）、事件名和键值对内容；最新事件在最前，最多保留 30 条，超出自动丢弃最旧的一条，支持一键清空。
 
+### 6. 子界面：能力工坊（进阶版，`vibe.html`）
+
+主页顶部「能力工坊 · 子界面」按钮进入，子界面顶部「返回初版主页」回到 `index.html`。主要功能：
+
+- **三步创建与门禁**：能力名称 / 一句话简介 / 所属分区 / 图标 / 主题色 → 唤醒词与结构化 JSON 配置（转盘 / 语音胶囊一键模板、语法与结构校验、未保存改动切模板或重置时弹出二次确认）→ 发布前检查与门禁清单。
+- **手机沙盒**：375 × 812 固定视口，入口卡片实时同步左侧编辑；内置《今晚吃什么转盘》（6 个选项、rAF 旋转动画）与《AI 情绪语音胶囊》（4 种心情、流式打字、`AbortController` 快速连点中断上一段音频）两个可玩能力。
+- **四态调试预览**：正常态 / 弱网骨架屏 / 报错重试 / 暗黑氛围，通过手机上方调试条切换，手机下方是宿主 SDK 事件终端。
+- **宿主 SDK 协议模拟**：`emit('name', 'arg')` 格式带时间戳展示，最新在前、最多 30 条、一键清空，覆盖 `haptic / setMood / toast / playVoice / abort / retryRequest / capabilityPublished` 等事件。
+
 ---
 
 ## 四、项目目录
 
 ```text
 .
-├── index.html
+├── index.html                  # 主页入口（初版创作者发布台）
+├── vibe.html                   # 子界面入口（重构版能力工坊）
 ├── package.json
 ├── tsconfig.json / tsconfig.app.json
-├── vite.config.ts
+├── vite.config.ts              # Vite 多页面入口：index.html + vibe.html
+├── public/
+│   └── rainy-street.jpg        # 《雨后的街角》手机封面图
 └── src/
-    ├── main.tsx                # React 入口
-    ├── App.tsx                 # 唯一状态所有者：草稿、步骤、沙盒状态、进度、事件日志
-    ├── types.ts                # 所有共享类型（Draft / SdkEvent / SandboxState …）
-    ├── data.ts                 # 能力、剧情、收集物、状态文案、视口常量
-    ├── style.css               # 设计变量、工作台布局、手机界面、日志、响应式
-    ├── vite-env.d.ts           # Vite 客户端类型声明（CSS 副作用导入需要）
-    ├── hooks/
-    │   └── usePhoneScale.ts    # 按容器宽度计算手机外框缩放
-    └── components/
-        ├── TopBar.tsx          # 品牌、四态切换、发布状态
-        ├── CreatorPanel.tsx    # 三步创建流程（含步骤导航与校验反馈）
-        ├── PhoneSandbox.tsx    # 手机外框 + 缩放 + 状态说明
-        ├── SandboxScreen.tsx   # 手机内部应用界面与两项互动
-        ├── EventLogPanel.tsx   # SDK 事件日志
-        └── Icon.tsx            # 内联 SVG 图标集
+    ├── main.tsx                # 主页 React 入口
+    ├── App.tsx                 # 主页状态所有者：草稿、步骤、沙盒状态、进度、事件日志
+    ├── types.ts / data.ts      # 主页共享类型、剧情/收集物/状态常量
+    ├── style.css               # 主页样式
+    ├── vite-env.d.ts
+    ├── hooks/usePhoneScale.ts  # 主页手机外框缩放
+    ├── components/             # 主页组件（TopBar / CreatorPanel / PhoneSandbox / SandboxScreen / EventLogPanel / Icon）
+    └── vibe/                   # 能力工坊子界面（完全独立入口与样式，避免两套样式互相污染）
+        ├── main.tsx / App.tsx
+        ├── types.ts / data.ts / config.ts
+        ├── style.css
+        ├── hooks/usePhoneScale.ts
+        └── components/         # CreatorPanel / PhoneSandbox / SandboxScreen / TopBar /
+                                # WheelGame / VoiceCapsule / SdkTerminal / ConfirmDialog / Icon
 ```
 
 ---
@@ -275,6 +291,12 @@ const logEvent = useCallback(
 - **判断与修复**：角标改为按 `status === "published"` 渲染，`status` 由「是否发布过 + 发布后是否改过」推导，改动后角标自动消失，和顶部状态保持一致。
 - **经验**：同一事实只能有一个推导来源，多个布尔值各自为政迟早会打架。
 
+### 6. 双入口拆分：两套同名样式互相覆盖
+
+- **初版实现**：重构版最初直接覆盖在 `src/` 下，与初版共用 `.topbar`、`.app-shell`、`.workspace`、`.phone-frame` 等同名类。后来要求「初版做主页、重构版放子界面」，如果简单把两套组件挂在同一个入口，两份全局 `style.css` 会互相污染，页面圆角、顶栏和手机样式都会错位。
+- **判断与修复**：改成 Vite 多页面入口：`index.html` 只加载初版 `src/main.tsx` + `src/style.css`，`vibe.html` 只加载 `src/vibe/main.tsx` + `src/vibe/style.css`，并在 `vite.config.ts` 的 `rollupOptions.input` 中登记两个页面。重构代码整体移入 `src/vibe/`，主页保持初版实现不变，只在顶栏增加跳转按钮，并在初版手机作品卡中接入 `rainy-street.jpg` 封面。
+- **经验**：不是所有「合并展示」都适合靠在同页加条件渲染解决；样式作用域冲突时，多页面入口比给几千行 CSS 逐个加前缀更可靠。
+
 ### 复盘小结
 
 AI 在「一次性写出结构完整、能跑的代码」上效率很高，但三类问题几乎必然出现：**构建/类型链路没人验证**、**视觉决策只按代码逻辑推断**、**同一个事实被多处状态重复表达**。这次的做法是把「运行、点击、截图、构建」当成 AI 的验收环节而不是人的专属环节——每改完一轮就在浏览器里真实操作一遍，用实际渲染结果推翻不合理的推断。
@@ -283,5 +305,6 @@ AI 在「一次性写出结构完整、能跑的代码」上效率很高，但�
 
 ## 十一、说明
 
-- 项目为纯前端演示，数据只存在于页面内存，刷新即回到初始示例（默认已填写「雨后的街角」并启用两项能力）。
+- 项目为纯前端演示，数据只存在于页面内存，刷新即回到初始示例（主页默认《雨后的街角》并启用两项能力；子界面默认「云朵放映厅」语音胶囊模板）。
 - 手机内的底部标签栏、返回按钮等属于界面拟真元素，不承担真实页面跳转。
+- `public/rainy-street.jpg` 为项目封面插画素材，仅用于主页手机预览的作品卡片。

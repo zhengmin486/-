@@ -111,7 +111,9 @@ export function SandboxScreen({
       </div>
 
       <div className="screen-scroll" ref={scrollRef}>
-        <section className="hero">
+        <section className="hero hero-with-cover">
+          <img className="hero-cover" src="./rainy-street.jpg" alt="" />
+          <span className="hero-shade" aria-hidden="true" />
           <div className="hero-tags">
             <span className="hero-chip">互动作品</span>
             {published && <span className="hero-chip hero-chip-live">已发布</span>}
