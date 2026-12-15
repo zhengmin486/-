@@ -29,7 +29,7 @@ export const CONFIG_TEMPLATES: ConfigTemplate[] = [
     name: "转盘玩法模板",
     emoji: "🎡",
     badge: "spin",
-    description: "适合随机选择、抽签类能力，选项数量可以自由增删。",
+    description: "随机选择、抽签",
     wakeWord: "今晚吃什么",
     text: SPIN_TEMPLATE_TEXT,
   },
@@ -38,7 +38,7 @@ export const CONFIG_TEMPLATES: ConfigTemplate[] = [
     name: "语音胶囊模板",
     emoji: "🎙️",
     badge: "voice",
-    description: "适合情绪陪伴、语音旁白类能力，支持多种心情与语音包。",
+    description: "心情旁白、语音陪伴",
     wakeWord: "情绪语音胶囊",
     text: VOICE_TEMPLATE_TEXT,
   },
@@ -52,23 +52,23 @@ export function validateBasics(draft: CapabilityDraft): FormErrors {
   const intro = draft.intro.trim();
 
   if (!name) {
-    errors.name = "能力名称不能为空，它会显示在小小世界入口卡片上。";
+    errors.name = "请填写能力名称。";
   } else if (name.length < 2) {
-    errors.name = "能力名称至少需要 2 个字，太短了别人记不住。";
+    errors.name = "名称至少 2 个字。";
   } else if (name.length > 20) {
-    errors.name = "能力名称最多 20 个字，试着精简一下。";
+    errors.name = "名称最多 20 个字。";
   }
 
   if (!intro) {
-    errors.intro = "一句话简介不能为空，用一句话告诉大家这里能做什么。";
+    errors.intro = "请填写一句话简介。";
   } else if (intro.length < 4) {
-    errors.intro = "一句话简介至少需要 4 个字。";
+    errors.intro = "简介至少 4 个字。";
   } else if (intro.length > 60) {
-    errors.intro = "一句话简介最多 60 个字，像一句话那样轻巧就好。";
+    errors.intro = "简介最多 60 个字。";
   }
 
   if (!VALID_SECTIONS.includes(draft.section)) {
-    errors.section = "请为能力选择一个所属分区。";
+    errors.section = "请选择所属分区。";
   }
 
   return errors;
@@ -76,9 +76,9 @@ export function validateBasics(draft: CapabilityDraft): FormErrors {
 
 export function validateWakeWord(value: string): string | undefined {
   const wake = value.trim();
-  if (!wake) return "唤醒词不能为空，用户需要一句话唤醒你的能力。";
-  if (wake.length < 2) return "唤醒词至少需要 2 个字。";
-  if (wake.length > 16) return "唤醒词最多 16 个字，短一点更容易被记住。";
+  if (!wake) return "请填写唤醒词。";
+  if (wake.length < 2) return "唤醒词至少 2 个字。";
+  if (wake.length > 16) return "唤醒词最多 16 个字。";
   return undefined;
 }
 
@@ -289,31 +289,29 @@ function locateJsonError(source: string, error: unknown): string {
 
 function checkSchema(value: unknown): { config?: CapabilityConfig; issues: string[] } {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return { issues: ["配置的根节点必须是一个 JSON 对象（以 { 开头、以 } 结尾）。"] };
+    return { issues: ["最外层需要是一个 JSON 对象。"] };
   }
 
   const obj = value as Record<string, unknown>;
   const issues: string[] = [];
 
   if (obj.action === undefined) {
-    issues.push('缺少必填字段 "action"，可选值为 "spin"（转盘玩法）或 "voice"（语音胶囊）。');
+    issues.push('缺少 "action" 字段。');
   } else if (obj.action !== "spin" && obj.action !== "voice") {
-    issues.push(
-      `字段 "action" 的值 ${JSON.stringify(obj.action)} 不受支持，只能是 "spin" 或 "voice"。`,
-    );
+    issues.push(`"action" 只能是 "spin" 或 "voice"。`);
   }
 
   if (obj.action === "spin") {
     if (!Array.isArray(obj.choices)) {
-      issues.push('字段 "choices" 必须是字符串数组，例如 ["火锅", "拉面"]。');
+      issues.push('"choices" 需要是字符串数组。');
     } else if (obj.choices.length < 2) {
-      issues.push('字段 "choices" 至少需要 2 个选项，转盘才转得起来。');
+      issues.push('"choices" 至少需要 2 个选项。');
     } else if (obj.choices.length > 8) {
-      issues.push('字段 "choices" 最多支持 8 个选项，太多会让转盘挤在一起。');
+      issues.push('"choices" 最多 8 个选项。');
     } else {
       obj.choices.forEach((item, index) => {
         if (typeof item !== "string" || !item.trim()) {
-          issues.push(`字段 "choices" 的第 ${index + 1} 项必须是非空字符串。`);
+          issues.push(`"choices" 第 ${index + 1} 项不能为空。`);
         }
       });
     }
@@ -321,25 +319,25 @@ function checkSchema(value: unknown): { config?: CapabilityConfig; issues: strin
 
   if (obj.action === "voice") {
     if (!Array.isArray(obj.moods)) {
-      issues.push('字段 "moods" 必须是字符串数组，例如 ["开心", "平静"]。');
+      issues.push('"moods" 需要是字符串数组。');
     } else if (obj.moods.length < 2) {
-      issues.push('字段 "moods" 至少需要 2 种心情。');
+      issues.push('"moods" 至少需要 2 种心情。');
     } else if (obj.moods.length > 6) {
-      issues.push('字段 "moods" 最多支持 6 种心情。');
+      issues.push('"moods" 最多 6 种心情。');
     } else {
       obj.moods.forEach((item, index) => {
         if (typeof item !== "string" || !item.trim()) {
-          issues.push(`字段 "moods" 的第 ${index + 1} 项必须是非空字符串。`);
+          issues.push(`"moods" 第 ${index + 1} 项不能为空。`);
         }
       });
     }
     if (typeof obj.voice !== "string" || !obj.voice.trim()) {
-      issues.push('字段 "voice" 必须是非空字符串，用来描述语音包名称。');
+      issues.push('"voice" 不能为空。');
     }
   }
 
   if (obj.mood !== undefined && typeof obj.mood !== "string") {
-    issues.push('字段 "mood" 如果填写，必须是字符串，例如 "happy"。');
+    issues.push('"mood" 需要是字符串。');
   }
 
   if (issues.length > 0) return { issues };
@@ -365,7 +363,7 @@ export function parseCapabilityConfig(text: string): ConfigParseResult {
     return {
       ok: false,
       kind: "syntax",
-      issues: ["能力配置不能为空，可以点击上方「一键填入预设模板」快速开始。"],
+      issues: ["配置不能为空。"],
     };
   }
 
@@ -387,9 +385,9 @@ export function parseCapabilityConfig(text: string): ConfigParseResult {
 
 export function summarizeConfig(config: CapabilityConfig): string {
   if (config.action === "spin") {
-    return `转盘玩法 · ${config.choices?.length ?? 0} 个选项`;
+    return `转盘 · ${config.choices?.length ?? 0} 个选项`;
   }
-  return `语音胶囊 · ${config.moods?.length ?? 0} 种心情 · ${config.voice ?? ""}`;
+  return `语音 · ${config.moods?.length ?? 0} 种心情 · ${config.voice ?? ""}`;
 }
 
 /** 返回第一个未通过校验的步骤索引；全部通过时返回 -1。 */

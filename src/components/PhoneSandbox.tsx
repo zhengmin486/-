@@ -38,7 +38,6 @@ export function PhoneSandbox({
       <header className="panel-head phone-head">
         <div>
           <h2>手机沙盒</h2>
-          <p className="panel-note">实时预览作品内容与互动效果。</p>
         </div>
         <span className="size-chip">
           {PHONE_WIDTH} × {PHONE_HEIGHT}

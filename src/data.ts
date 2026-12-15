@@ -20,22 +20,22 @@ export const SANDBOX_STATE_META: Record<SandboxState, SandboxStateMeta> = {
   idle: {
     label: "待机",
     tone: "idle",
-    description: "沙盒已初始化，等待进入编辑或运行。手机内互动暂不可用。",
+    description: "等待开始。",
   },
   edit: {
     label: "编辑",
     tone: "edit",
-    description: "编辑态下左侧配置会实时同步到手机，但运行中的互动被锁定。",
+    description: "正在编辑，手机里暂时不能互动。",
   },
   running: {
     label: "运行",
     tone: "running",
-    description: "作品正在运行，已启用的互动能力都可以体验。",
+    description: "正在运行，可以开始体验。",
   },
   paused: {
     label: "暂停",
     tone: "paused",
-    description: "已暂停，对话选择与收集进度都会保留，恢复运行后可继续体验。",
+    description: "已暂停，当前进度已保留。",
   },
 };
 
@@ -45,13 +45,13 @@ export const CAPABILITIES: CapabilityMeta[] = [
   {
     id: "dialogue",
     name: "互动对话",
-    summary: "三段分支剧情，读者选择后立即看到对应的故事反馈，可反复体验。",
+    summary: "选一个回应，看看故事怎么继续。",
     icon: "chat",
   },
   {
     id: "collect",
     name: "点击收集",
-    summary: "点击场景中的三个物件完成收集，已收集的物件会改变状态且不能重复获得。",
+    summary: "点击场景里的物件，收集它们。",
     icon: "pointer",
   },
 ];

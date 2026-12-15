@@ -78,12 +78,12 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
         </button>
         <div className="play-bar-title">
           <strong>AI 情绪语音胶囊</strong>
-          <span>能力馆 · 预设能力</span>
+          <span>能力馆</span>
         </div>
       </header>
 
       <div className="play-scroll voice-scroll">
-        <p className="play-lead">选一个此刻的心情，AI 会写一段旁白，再用语音为你读出来。</p>
+        <p className="play-lead">选个心情，听听今天的声音。</p>
 
         <div className="mood-grid" role="group" aria-label="选择心情">
           {MOOD_CAPSULES.map((item) => {
@@ -127,11 +127,7 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
             <div className="voice-meta">
               <strong>{mood.voice}</strong>
               <span>
-                {status === "streaming"
-                  ? "正在合成语音胶囊…"
-                  : status === "done"
-                    ? "语音已生成 · 约 12 秒"
-                    : "等待播放 · 约 12 秒"}
+                {status === "streaming" ? "正在生成…" : "约 12 秒"}
               </span>
             </div>
             <span className="voice-badge" data-status={status}>
@@ -154,9 +150,7 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
 
           <p className="voice-text">
             {status === "idle" ? (
-              <span className="voice-placeholder">
-                点一下上面的心情，AI 会立刻为你写一段专属语音旁白。
-              </span>
+              <span className="voice-placeholder">选一种心情开始。</span>
             ) : (
               <>
                 {typed}
@@ -173,21 +167,17 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
           </span>
 
           {aborted && status === "streaming" && (
-            <span className="voice-abort-note">已中断上一段生成，正在合成新的语音</span>
+            <span className="voice-abort-note">已切换到新的语音</span>
           )}
         </section>
 
         <button type="button" className="play-cta voice-cta" onClick={() => beginStream(mood)}>
           {status === "streaming"
-            ? "重新生成（中断上一段）"
+            ? "重新生成"
             : status === "done"
               ? "再播一次"
               : "播放语音胶囊"}
         </button>
-
-        <p className="play-tip">
-          快速连点心情或按钮，上一段流式回复会被 <code>AbortController</code> 中断，只保留最新一段。
-        </p>
       </div>
       <div className="home-indicator" aria-hidden="true" />
     </div>

@@ -47,22 +47,22 @@ export const PREVIEW_STATE_META: Record<PreviewState, PreviewStateMeta> = {
   normal: {
     id: "normal",
     label: "正常",
-    description: "正常态：页面与两项预设能力都能正常游玩，点击按钮会向宿主上报 SDK 事件。",
+    description: "正常预览",
   },
   skeleton: {
     id: "skeleton",
     label: "弱网骨架",
-    description: "弱网骨架屏：模拟慢速网络下的加载占位，此时暂不可交互。",
+    description: "正在加载",
   },
   error: {
     id: "error",
     label: "报错重试",
-    description: "接口报错重试态：展示错误兜底与重试按钮，页面不会白屏崩溃。",
+    description: "加载失败",
   },
   dark: {
     id: "dark",
     label: "暗黑氛围",
-    description: "暗黑氛围：切换为深色主题，两项预设能力仍然可以正常游玩。",
+    description: "深色主题",
   },
 };
 
@@ -129,7 +129,7 @@ export const PRESET_ABILITIES = [
     id: "wheel" as const,
     name: "今晚吃什么转盘",
     emoji: "🍜",
-    description: "选择困难症急救，转一下交给命运。",
+    description: "不知道吃什么就转一下。",
     meta: "游戏屋 · 6 个选项",
     tone: "amber" as const,
   },
@@ -137,7 +137,7 @@ export const PRESET_ABILITIES = [
     id: "voice" as const,
     name: "AI 情绪语音胶囊",
     emoji: "🎙️",
-    description: "选一种心情，让 AI 写一段只给你的语音。",
+    description: "选一种心情，听一段语音。",
     meta: "能力馆 · 4 种心情",
     tone: "blue" as const,
   },

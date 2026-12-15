@@ -53,7 +53,6 @@ export function CreatorPanel({
       <header className="panel-head">
         <div>
           <h2>创建作品</h2>
-          <p className="panel-note">三个步骤完成配置，右侧沙盒会实时同步你的改动。</p>
         </div>
         <span className="step-badge">
           STEP {step + 1}
@@ -95,8 +94,7 @@ export function CreatorPanel({
         {step === 0 && (
           <div className="form-block">
             <div className="form-heading">
-              <h3>先介绍你的作品</h3>
-              <p>名称会出现在手机顶部，简介决定读者第一眼看到的氛围。</p>
+              <h3>作品信息</h3>
             </div>
 
             <div className="field" data-invalid={Boolean(errors.title)}>
@@ -111,7 +109,7 @@ export function CreatorPanel({
                 className="text-input"
                 value={draft.title}
                 maxLength={TITLE_LIMIT}
-                placeholder="例如：雨后的街角"
+                placeholder="雨后的街角"
                 aria-invalid={Boolean(errors.title)}
                 aria-describedby={errors.title ? "work-title-error" : "work-title-hint"}
                 onChange={(event) => onFieldChange({ title: event.target.value })}
@@ -123,7 +121,7 @@ export function CreatorPanel({
                 </p>
               ) : (
                 <p className="field-hint" id="work-title-hint">
-                  2–24 个字符，建议使用有画面感的名字。
+                  2–24 个字
                 </p>
               )}
             </div>
@@ -141,7 +139,7 @@ export function CreatorPanel({
                 value={draft.description}
                 maxLength={DESCRIPTION_LIMIT}
                 rows={4}
-                placeholder="用一两句话描述这个故事发生了什么。"
+                placeholder="写几句故事简介"
                 aria-invalid={Boolean(errors.description)}
                 aria-describedby={errors.description ? "work-description-error" : "work-description-hint"}
                 onChange={(event) => onFieldChange({ description: event.target.value })}
@@ -153,7 +151,7 @@ export function CreatorPanel({
                 </p>
               ) : (
                 <p className="field-hint" id="work-description-hint">
-                  至少 8 个字，会显示在手机预览的作品卡片中。
+                  至少 8 个字
                 </p>
               )}
             </div>
@@ -163,8 +161,7 @@ export function CreatorPanel({
         {step === 1 && (
           <div className="form-block">
             <div className="form-heading">
-              <h3>选择作品能力</h3>
-              <p>两项能力可以同时启用，切换后手机预览会立即变化。</p>
+              <h3>能力配置</h3>
             </div>
 
             <div className="cap-list" role="group" aria-label="作品能力">
@@ -189,7 +186,7 @@ export function CreatorPanel({
                         {checked ? (
                           <>
                             <Icon name="check" size={11} strokeWidth={2.4} />
-                            已启用 · 预览中可体验
+                            已启用
                           </>
                         ) : (
                           "未启用"
@@ -211,8 +208,8 @@ export function CreatorPanel({
               </p>
             ) : (
               <p className="field-hint">
-                当前启用 {enabledNames.length} 项：
-                {enabledNames.length ? enabledNames.join(" · ") : "无"}
+                已启用 {enabledNames.length} 项
+                {enabledNames.length > 0 && `：${enabledNames.join(" · ")}`}
               </p>
             )}
           </div>
@@ -221,8 +218,7 @@ export function CreatorPanel({
         {step === 2 && (
           <div className="form-block">
             <div className="form-heading">
-              <h3>确认作品信息</h3>
-              <p>发布后会重置沙盒进度，并自动切换到「运行」状态。</p>
+              <h3>确认发布</h3>
             </div>
 
             <div className="review">
@@ -251,7 +247,7 @@ export function CreatorPanel({
               </div>
               <div className="review-row">
                 <span className="review-label">沙盒视口</span>
-                <p className="review-meta">375 × 812 · 固定逻辑尺寸，外层按工作台宽度缩放</p>
+                <p className="review-meta">375 × 812</p>
               </div>
             </div>
 
@@ -259,8 +255,8 @@ export function CreatorPanel({
               <div className="publish-result" role="status">
                 <Icon name="check" size={14} strokeWidth={2.2} />
                 <div>
-                  <strong>作品已发布于 {publishedAt}</strong>
-                  <span>手机沙盒已切换到运行状态，可以直接体验互动。</span>
+                  <strong>已发布 · {publishedAt}</strong>
+                  <span>可以直接在手机里体验了。</span>
                 </div>
               </div>
             )}
@@ -281,7 +277,7 @@ export function CreatorPanel({
         </button>
         <div className="actions-right">
           <span className="actions-hint">
-            {status === "published" ? "已保存当前版本" : status === "dirty" ? "有改动尚未发布" : "尚未发布"}
+            {status === "published" ? "已发布" : status === "dirty" ? "有改动未发布" : "未发布"}
           </span>
           {step < 2 ? (
             <button type="button" className="btn btn-primary" onClick={onNext}>

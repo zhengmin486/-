@@ -25,7 +25,7 @@ import { Icon } from "./Icon";
 const STEPS = [
   { title: "基础信息", subtitle: "名称 · 分区 · 外观" },
   { title: "触发与玩法", subtitle: "唤醒词 · JSON 配置" },
-  { title: "发布前门禁", subtitle: "检查并发布" },
+  { title: "发布前检查", subtitle: "确认并发布" },
 ];
 
 interface CreatorPanelProps {
@@ -86,7 +86,6 @@ export function CreatorPanel({
       <header className="panel-head">
         <div>
           <h1>创建能力</h1>
-          <p>面向零基础的创作者：三步完成配置，右侧手机沙盒会实时同步你的每一次修改。</p>
         </div>
         <span className="panel-step-chip">
           STEP {step + 1} <i>/ 3</i>
@@ -130,7 +129,6 @@ export function CreatorPanel({
           <section className="step-pane" aria-label="基础信息">
             <div className="pane-head">
               <h2>基础信息</h2>
-              <p>先给能力起个名字，再为它选一个安家的分区和外观。</p>
             </div>
 
             <div className="field" data-invalid={Boolean(errors.name)}>
@@ -146,7 +144,7 @@ export function CreatorPanel({
                 type="text"
                 value={draft.name}
                 maxLength={20}
-                placeholder="例如：云朵放映厅"
+                placeholder="云朵放映厅"
                 autoComplete="off"
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "cap-name-error" : "cap-name-hint"}
@@ -159,7 +157,7 @@ export function CreatorPanel({
                 </p>
               ) : (
                 <p className="field-hint" id="cap-name-hint">
-                  2–20 个字，会显示在小小世界入口卡片的主标题上。
+                  2–20 个字
                 </p>
               )}
             </div>
@@ -177,7 +175,7 @@ export function CreatorPanel({
                 rows={2}
                 value={draft.intro}
                 maxLength={60}
-                placeholder="用一句话告诉大家，这个能力能带来什么。"
+                placeholder="用一句话介绍这个能力"
                 aria-invalid={Boolean(errors.intro)}
                 aria-describedby={errors.intro ? "cap-intro-error" : "cap-intro-hint"}
                 onChange={(event) => onUpdate({ intro: event.target.value })}
@@ -189,7 +187,7 @@ export function CreatorPanel({
                 </p>
               ) : (
                 <p className="field-hint" id="cap-intro-hint">
-                  4–60 个字，会显示在入口卡片的简介位置。
+                  4–60 个字
                 </p>
               )}
             </div>
@@ -199,7 +197,6 @@ export function CreatorPanel({
                 <span className="field-label">
                   所属分区 <em>*</em>
                 </span>
-                <span className="field-count">三选一</span>
               </div>
               <div className="section-picker" role="group" aria-label="所属分区">
                 {SECTION_ORDER.map((sectionId) => {
@@ -298,16 +295,15 @@ export function CreatorPanel({
         )}
 
         {step === 1 && (
-          <section className="step-pane" aria-label="触发与玩法配置">
+          <section className="step-pane" aria-label="触发与玩法">
             <div className="pane-head">
-              <h2>触发与玩法配置</h2>
-              <p>先写一句唤醒词，再用结构化 JSON 描述玩法。可以一键套用模板，也可以直接改 JSON。</p>
+              <h2>触发与玩法</h2>
             </div>
 
             <div className="field" data-invalid={Boolean(errors.wakeWord)}>
               <div className="field-label-row">
                 <label htmlFor="cap-wake-word">
-                  自然语言唤醒词 <em>*</em>
+                  唤醒词 <em>*</em>
                 </label>
                 <span className="field-count">{draft.wakeWord.length}/16</span>
               </div>
@@ -317,7 +313,7 @@ export function CreatorPanel({
                 type="text"
                 value={draft.wakeWord}
                 maxLength={16}
-                placeholder="例如：今晚吃什么 / 情绪语音胶囊"
+                placeholder="今晚吃什么"
                 autoComplete="off"
                 aria-invalid={Boolean(errors.wakeWord)}
                 aria-describedby={errors.wakeWord ? "cap-wake-error" : "cap-wake-hint"}
@@ -330,15 +326,14 @@ export function CreatorPanel({
                 </p>
               ) : (
                 <p className="field-hint" id="cap-wake-hint">
-                  2–16 个字。用户对小小世界说出这句话，就会唤起你的能力。
+                  2–16 个字
                 </p>
               )}
             </div>
 
             <div className="template-block">
               <div className="block-head">
-                <span className="field-label">一键填入预设模板</span>
-                <span className="block-note">点一下同时填入唤醒词与 JSON</span>
+                <span className="field-label">预设模板</span>
               </div>
               <div className="template-grid">
                 {CONFIG_TEMPLATES.map((template) => {
@@ -368,14 +363,14 @@ export function CreatorPanel({
             <div className="config-block">
               <div className="block-head">
                 <label className="field-label" htmlFor="cap-config">
-                  结构化能力配置 <em>*</em>
+                  JSON 配置 <em>*</em>
                 </label>
                 <span
                   className="config-state"
                   data-dirty={configDirty}
                   data-valid={parsedConfig.ok}
                 >
-                  {configDirty ? "● 有未保存修改" : parsedConfig.ok ? "✓ 校验通过" : "● 待修正"}
+                  {configDirty ? "未保存" : parsedConfig.ok ? "已通过" : "待修正"}
                 </span>
               </div>
 
@@ -394,8 +389,8 @@ export function CreatorPanel({
                     disabled={!configDirty}
                     title={
                       configDirty
-                        ? "重置为上一次应用模板或发布时的内容"
-                        : "当前没有未保存的修改"
+                        ? "恢复为上次保存的内容"
+                        : "暂无可恢复的修改"
                     }
                   >
                     <Icon name="undo" size={12} />
@@ -431,16 +426,14 @@ export function CreatorPanel({
               {parsedConfig.ok ? (
                 <div className="config-feedback ok" id="cap-config-feedback" role="status">
                   <Icon name="check" size={13} strokeWidth={2.2} />
-                  <span>配置有效：{configSummary}</span>
+                  <span>{configSummary}</span>
                 </div>
               ) : (
                 <div className="config-feedback error" id="cap-config-feedback" role="alert">
                   <div className="config-feedback-title">
                     <Icon name="alert" size={13} />
                     <span>
-                      {parsedConfig.kind === "syntax"
-                        ? "发现 JSON 语法问题，页面已安全兜底："
-                        : "JSON 可以解析，但配置结构需要修正："}
+                      {parsedConfig.kind === "syntax" ? "JSON 语法有误：" : "配置格式不对："}
                     </span>
                   </div>
                   <ul>
@@ -455,10 +448,9 @@ export function CreatorPanel({
         )}
 
         {step === 2 && (
-          <section className="step-pane" aria-label="发布前门禁">
+          <section className="step-pane" aria-label="发布前检查">
             <div className="pane-head">
-              <h2>发布前门禁检查</h2>
-              <p>确认能力信息与玩法配置，全部校验通过后即可发布到小小世界。</p>
+              <h2>发布前检查</h2>
             </div>
 
             <div className="review-card">
@@ -494,7 +486,7 @@ export function CreatorPanel({
                   </dd>
                 </div>
                 <div>
-                  <dt>自然语言唤醒词</dt>
+                  <dt>唤醒词</dt>
                   <dd>{draft.wakeWord.trim() ? `「${draft.wakeWord.trim()}」` : "未填写"}</dd>
                 </div>
                 <div>
@@ -523,7 +515,7 @@ export function CreatorPanel({
               </dl>
             </div>
 
-            <ul className="gate-list" aria-label="发布门禁检查项">
+            <ul className="gate-list" aria-label="发布前检查项">
               <li className="gate-row" data-ok={basicsOk}>
                 <span className="gate-mark" aria-hidden="true">
                   <Icon name={basicsOk ? "check" : "alert"} size={14} strokeWidth={2.2} />
@@ -531,9 +523,7 @@ export function CreatorPanel({
                 <div className="gate-copy">
                   <strong>基础信息</strong>
                   <span>
-                    {basicsOk
-                      ? "名称、简介、分区与外观已填写完整"
-                      : "仍有必填项缺失或格式不符合要求"}
+                    {basicsOk ? "已完成" : "请补全必填项"}
                   </span>
                 </div>
                 {!basicsOk && (
@@ -547,13 +537,13 @@ export function CreatorPanel({
                   <Icon name={stepTwoOk ? "check" : "alert"} size={14} strokeWidth={2.2} />
                 </span>
                 <div className="gate-copy">
-                  <strong>唤醒词与能力配置</strong>
+                  <strong>唤醒词与配置</strong>
                   <span>
                     {stepTwoOk
-                      ? `校验通过 · ${configSummary}`
+                      ? configSummary
                       : liveWakeError
-                        ? "唤醒词尚未填写完整"
-                        : "JSON 配置存在语法或结构问题"}
+                        ? "唤醒词未填写完整"
+                        : "配置有误"}
                   </span>
                 </div>
                 {!stepTwoOk && (
@@ -567,11 +557,11 @@ export function CreatorPanel({
                   <Icon name={allOk ? "check" : "alert"} size={14} strokeWidth={2.2} />
                 </span>
                 <div className="gate-copy">
-                  <strong>发布保存门禁</strong>
+                  <strong>发布检查</strong>
                   <span>
                     {allOk
-                      ? "全部检查通过，可以发布到小小世界"
-                      : "还有前置步骤未通过，门禁暂时拦截发布"}
+                      ? "检查通过"
+                      : "请先完成上面的步骤"}
                   </span>
                 </div>
               </li>
@@ -583,10 +573,8 @@ export function CreatorPanel({
                   <Icon name="check" size={16} strokeWidth={2.4} />
                 </span>
                 <div>
-                  <strong>发布成功 · {publishedAt}</strong>
-                  <span>
-                    能力「{draft.name.trim()}」已同步到小小世界入口卡片，可以在右侧手机沙盒查看效果。
-                  </span>
+                  <strong>已发布 · {publishedAt}</strong>
+                  <span>已同步到小小世界，右侧预览已更新。</span>
                 </div>
               </div>
             )}
@@ -598,7 +586,7 @@ export function CreatorPanel({
                 <div>
                   <strong>有未发布的修改</strong>
                   <span>
-                    上次发布于 {publishedAt}。点击右下角「更新发布」把最新草稿同步到小小世界。
+                    上次发布：{publishedAt}。点击「更新发布」同步修改。
                   </span>
                 </div>
               </div>
@@ -627,10 +615,10 @@ export function CreatorPanel({
         <div className="footer-right">
           <span className="actions-hint">
             {status === "draft"
-              ? "尚未发布"
+              ? "未发布"
               : status === "published"
-                ? "已发布当前版本"
-                : "有改动尚未发布"}
+                ? "已发布"
+                : "有改动未发布"}
           </span>
           {step < 2 ? (
             <button type="button" className="btn-primary" onClick={onNext}>

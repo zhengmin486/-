@@ -43,7 +43,6 @@ export function PhoneSandbox({
       <header className="phone-panel-head">
         <div>
           <h2>手机沙盒</h2>
-          <p>左侧的每次修改，都会实时同步到这台 375 × 812 的手机里。</p>
         </div>
         <span className="viewport-tag">
           <span aria-hidden="true" />
@@ -53,8 +52,7 @@ export function PhoneSandbox({
 
       <div className="preview-bar-wrap">
         <div className="preview-bar-head">
-          <span className="field-label">调试预览态</span>
-          <span className="block-note">一键切换，观察异常与暗黑兜底</span>
+          <span className="field-label">预览模式</span>
         </div>
         <div className="preview-bar" role="group" aria-label="调试预览态切换">
           {PREVIEW_STATE_ORDER.map((id) => {

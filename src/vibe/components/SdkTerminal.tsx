@@ -13,7 +13,6 @@ export function SdkTerminal({ events, onClear }: SdkTerminalProps) {
         <div className="sdk-title">
           <span className="sdk-live-dot" aria-hidden="true" />
           <strong>宿主 SDK 事件</strong>
-          <span className="sdk-sub">模拟向 App 宿主上报的协议事件</span>
         </div>
         <div className="sdk-actions">
           <span className="sdk-count" aria-live="polite">
@@ -25,7 +24,7 @@ export function SdkTerminal({ events, onClear }: SdkTerminalProps) {
             onClick={onClear}
             disabled={events.length === 0}
           >
-            一键清空
+            清空
           </button>
         </div>
       </header>
@@ -34,7 +33,7 @@ export function SdkTerminal({ events, onClear }: SdkTerminalProps) {
         {events.length === 0 ? (
           <div className="sdk-empty">
             <code>emit('setMood', 'happy')</code>
-            <span>点击手机里的能力按钮，协议事件会带着时间戳实时出现在这里。</span>
+            <span>还没有事件</span>
           </div>
         ) : (
           events.map((event) => (

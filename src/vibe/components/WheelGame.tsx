@@ -96,12 +96,12 @@ export function WheelGame({ onBack, onEmit }: WheelGameProps) {
         </button>
         <div className="play-bar-title">
           <strong>今晚吃什么转盘</strong>
-          <span>游戏屋 · 预设能力</span>
+          <span>游戏屋</span>
         </div>
       </header>
 
       <div className="play-scroll wheel-scroll">
-        <p className="play-lead">纠结今晚吃什么？转一下，把选择交给命运。</p>
+        <p className="play-lead">今天吃什么？转一下。</p>
 
         <div className="wheel-wrap">
           <span className="wheel-pointer" aria-hidden="true" />
@@ -146,10 +146,10 @@ export function WheelGame({ onBack, onEmit }: WheelGameProps) {
           ) : spinning ? (
             <div className="wheel-spinning">
               <span className="mini-spinner" aria-hidden="true" />
-              命运正在转动…
+              正在转…
             </div>
           ) : (
-            <div className="wheel-idle">点下面的按钮，让转盘替你做决定</div>
+            <div className="wheel-idle">准备开始</div>
           )}
         </div>
 
@@ -161,11 +161,6 @@ export function WheelGame({ onBack, onEmit }: WheelGameProps) {
         >
           {spinning ? "转动中…" : result ? "再转一次" : "开始转"}
         </button>
-
-        <p className="play-tip">
-          转动时向宿主上报 <code>emit('haptic', 'light')</code>，揭晓后上报{" "}
-          <code>emit('setMood', 'happy')</code>。
-        </p>
       </div>
       <div className="home-indicator" aria-hidden="true" />
     </div>

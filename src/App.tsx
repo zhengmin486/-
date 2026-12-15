@@ -40,12 +40,12 @@ function validateDraft(draft: Draft, upToStep: number): FormErrors {
     if (!description) {
       errors.description = "内容简介不能为空。";
     } else if (description.length < 8) {
-      errors.description = "简介至少 8 个字，读者才知道这是个什么世界。";
+      errors.description = "简介至少 8 个字。";
     }
   }
 
   if (upToStep >= 1 && draft.capabilities.length === 0) {
-    errors.capabilities = "至少启用一项能力，作品才能被体验。";
+    errors.capabilities = "请至少启用一项能力。";
   }
 
   return errors;
@@ -136,7 +136,7 @@ function App() {
       if (Object.keys(found).length > 0) {
         setErrors(found);
         setStep(invalidStepOf(found));
-        setNotice("还有必填项没有完成，已定位到需要补充的步骤。");
+        setNotice("请先补全基础信息。");
         return;
       }
     }
@@ -150,7 +150,7 @@ function App() {
     if (Object.keys(found).length > 0) {
       setErrors(found);
       setStep(invalidStepOf(found));
-      setNotice("发布前需要先补齐作品信息与能力配置。");
+      setNotice("请先完成前面的步骤。");
       return;
     }
 

@@ -2,9 +2,9 @@ import { Icon } from "./Icon";
 import type { PublishStatus } from "../types";
 
 const STATUS_TEXT: Record<PublishStatus, string> = {
-  draft: "草稿 · 尚未发布",
+  draft: "未发布",
   published: "已发布",
-  dirty: "有未发布的修改",
+  dirty: "有修改未发布",
 };
 
 interface TopBarProps {
@@ -21,13 +21,13 @@ export function TopBar({ status }: TopBarProps) {
           </span>
           <span className="brand-text">
             <strong>小小世界</strong>
-            <small>能力工坊 · 进阶子界面</small>
+            <small>能力工坊</small>
           </span>
         </div>
 
-        <a className="topbar-home-link" href="./index.html" aria-label="返回初版主页">
+        <a className="topbar-home-link" href="./index.html" aria-label="返回主页">
           <Icon name="chevronLeft" size={14} />
-          <span className="home-link-text">返回初版主页</span>
+          <span className="home-link-text">返回主页</span>
         </a>
 
         <div className="topbar-right">

@@ -121,7 +121,7 @@ export function SandboxScreen({
             {published && <span className="hero-chip hero-chip-live">已发布</span>}
           </div>
           <h1>{title.trim() || "未命名作品"}</h1>
-          <p>{description.trim() || "还没有写简介，回到左侧补充一句话吧。"}</p>
+          <p>{description.trim() || "还没有简介"}</p>
           <div className="hero-meta">
             <span>{capabilities.length} 项互动能力</span>
             <span>作者 · 小小世界</span>
@@ -222,18 +222,17 @@ export function SandboxScreen({
         {!hasDialogue && !hasCollect && (
           <section className="block empty-block">
             <Icon name="info" size={18} />
-            <strong>尚未启用互动能力</strong>
-            <p>在左侧第二步勾选「互动对话」或「点击收集」，这里会立刻出现对应内容。</p>
+            <strong>还没有启用互动能力</strong>
+            <p>去左侧开启一项能力吧。</p>
           </section>
         )}
 
-        <p className="screen-footnote">— 由小小世界沙盒实时渲染 —</p>
-      </div>
+        </div>
 
       {!running && (
         <div className="lock-bar">
           <Icon name="lock" size={12} />
-          {meta.label}状态下互动已锁定
+          当前为{meta.label}状态，互动已锁定
         </div>
       )}
 

@@ -13,7 +13,7 @@ export function EventLogPanel({ events, onClear }: EventLogPanelProps) {
       <header className="log-head">
         <div className="log-title">
           <h2>SDK 事件日志</h2>
-          <p>本地模拟 SDK 上报 · 最新事件在前 · 最多保留 {MAX_EVENTS} 条</p>
+          <p>最新在前 · 最多 {MAX_EVENTS} 条</p>
         </div>
         <div className="log-actions">
           <span className="log-counter">
@@ -28,7 +28,7 @@ export function EventLogPanel({ events, onClear }: EventLogPanelProps) {
 
       <div className="log-list" role="log" aria-label="SDK 事件列表" aria-relevant="additions">
         {events.length === 0 ? (
-          <p className="log-empty">暂无事件。切换状态或在手机沙盒中互动，日志会实时出现在这里。</p>
+          <p className="log-empty">还没有事件</p>
         ) : (
           events.map((event) => (
             <div className="log-row" key={event.id} data-kind={event.kind}>

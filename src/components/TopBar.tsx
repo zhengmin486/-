@@ -4,7 +4,7 @@ import type { PublishStatus, SandboxState } from "../types";
 const STATUS_TEXT: Record<PublishStatus, string> = {
   draft: "未发布",
   published: "已发布",
-  dirty: "有未发布的修改",
+  dirty: "有修改未发布",
 };
 
 interface TopBarProps {
@@ -27,9 +27,9 @@ export function TopBar({ state, status, onStateChange }: TopBarProps) {
           </span>
         </div>
 
-        <a className="subpage-link" href="./vibe.html" title="进入重构后的进阶子界面">
+        <a className="subpage-link" href="./vibe.html">
           <span aria-hidden="true">✦</span>
-          能力工坊 · 子界面
+          能力工坊
         </a>
 
         <div className="state-cluster">

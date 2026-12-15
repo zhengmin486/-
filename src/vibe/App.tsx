@@ -147,7 +147,7 @@ function App() {
           const found = validateBasics(draft);
           setErrors(found);
           setStep(0);
-          setNotice("还有必填项没有完成，已定位到需要补充的字段。");
+          setNotice("请先补全基础信息。");
           focusField(0, found);
         } else {
           const found = validateConfigStep(draft);
@@ -155,8 +155,8 @@ function App() {
           setStep(1);
           setNotice(
             parseCapabilityConfig(draft.configText).ok
-              ? "请先补全唤醒词，再继续下一步。"
-              : "能力配置还没有通过校验，先修正后再继续下一步。",
+              ? "请先填写唤醒词。"
+              : "配置有误，请先修正。",
           );
           focusField(1, found);
         }
@@ -176,7 +176,7 @@ function App() {
         const found = validateBasics(draft);
         setErrors(found);
         setStep(0);
-        setNotice("发布前检查未通过：请先补全基础信息。");
+        setNotice("请先补全基础信息。");
         focusField(0, found);
       } else {
         const found = validateConfigStep(draft);
@@ -184,8 +184,8 @@ function App() {
         setStep(1);
         setNotice(
           parseCapabilityConfig(draft.configText).ok
-            ? "发布前检查未通过：请先补全唤醒词。"
-            : "发布前检查未通过：能力配置里还有需要修正的地方。",
+            ? "请先填写唤醒词。"
+            : "配置有误，请先修正。",
         );
         focusField(1, found);
       }
@@ -214,15 +214,15 @@ function App() {
     ? pendingAction.kind === "template"
       ? {
           tone: "amber" as const,
-          title: "切换模板前确认一下",
-          body: `当前配置有未保存的修改。切换为「${pendingAction.template.name}」后，这些修改会被覆盖，确定继续吗？`,
-          confirmLabel: "继续切换",
+          title: "切换模板？",
+          body: `切换到「${pendingAction.template.name}」会覆盖当前未保存的修改。`,
+          confirmLabel: "切换",
         }
       : {
           tone: "amber" as const,
-          title: "重置配置前确认一下",
-          body: "当前配置有未保存的修改。重置后会回到上一次应用模板或发布时的内容，确定继续吗？",
-          confirmLabel: "确认重置",
+          title: "重置配置？",
+          body: "重置后会恢复为上次保存的内容。",
+          confirmLabel: "重置",
         }
     : null;
 
@@ -262,9 +262,7 @@ function App() {
         />
       </main>
 
-      <footer className="page-foot">
-        小小世界 · Vibe Coding 创作者发布台 — 左侧配置实时同步到右侧 375 × 812 手机沙盒
-      </footer>
+      <footer className="page-foot">小小世界 · 能力工坊</footer>
 
       {dialogCopy && (
         <ConfirmDialog

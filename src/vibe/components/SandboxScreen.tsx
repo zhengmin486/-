@@ -99,7 +99,7 @@ function HomeView({
             {draft.icon}
           </span>
           <h1>{draft.name.trim() || "未命名能力"}</h1>
-          <p>{draft.intro.trim() || "写一句话简介，让路过的人知道这里会发生什么。"}</p>
+          <p>{draft.intro.trim() || "还没有简介"}</p>
           <div className="world-foot">
             <span className="world-wake">
               <Icon name="spark" size={12} />
@@ -111,7 +111,7 @@ function HomeView({
 
         <div className="shelf-head">
           <h2>点开就能玩</h2>
-          <span>2 个预设能力</span>
+          <span>2 个能力</span>
         </div>
 
         <div className="preset-list">
@@ -143,13 +143,11 @@ function HomeView({
             <Icon name="spark" size={15} />
           </span>
           <div className="wake-card-copy">
-            <span>试着对小小世界说</span>
+            <span>对小小世界说</span>
             <strong>「{draft.wakeWord.trim() || "待设置唤醒词"}」</strong>
           </div>
           <span className="wake-card-tag">唤醒词</span>
         </div>
-
-        <p className="sync-note">— 入口卡片与左侧编辑实时同步 —</p>
       </div>
 
       <nav className="app-tabs" aria-label="小小世界底部导航">
@@ -206,16 +204,13 @@ function ErrorView({ onRetry }: { onRetry: () => void }) {
         <span>☁️</span>
         <i>!</i>
       </div>
-      <h2>哎呀，加载走神了</h2>
-      <p>接口开小差了（HTTP 500）。页面已经稳稳兜底，没有白屏，点一下重试就好。</p>
+      <h2>加载失败</h2>
+      <p>网络开小差了，请稍后重试。</p>
       <button type="button" className="play-cta retry-cta" onClick={onRetry}>
         <Icon name="refresh" size={16} />
         重新加载
       </button>
       <span className="error-code">TINY-WORLD · ERR_REQUEST_FAILED</span>
-      <p className="play-tip">
-        重试会向宿主上报 <code>emit('retryRequest', 'tiny-world/home')</code>，随后恢复为正常态。
-      </p>
       <div className="home-indicator" aria-hidden="true" />
     </div>
   );
@@ -289,8 +284,8 @@ export function SandboxScreen({
         <SkeletonView
           note={
             previewState === "error"
-              ? "网络恢复中，正在重新加载小小世界…"
-              : "弱网模拟中 · 正在加载小小世界…"
+              ? "正在重新加载…"
+              : "加载中…"
           }
         />
       ) : previewState === "error" ? (
