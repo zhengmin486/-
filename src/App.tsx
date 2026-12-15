@@ -73,6 +73,7 @@ function App() {
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
     );
     setPublished(false);
+    setCollected(false);
     setError("");
   };
 
@@ -172,6 +173,7 @@ function App() {
                   onChange={(event) => {
                     setTitle(event.target.value);
                     setPublished(false);
+                    setCollected(false);
                     setError("");
                   }}
                   placeholder="例如：雨后的街角"
@@ -186,6 +188,7 @@ function App() {
                   onChange={(event) => {
                     setDescription(event.target.value);
                     setPublished(false);
+                    setCollected(false);
                     setError("");
                   }}
                   placeholder="用一两句话描述你的作品..."
