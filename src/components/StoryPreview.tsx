@@ -9,6 +9,7 @@ interface StoryPreviewProps {
   title: string;
   paragraphs: string[];
   choices: StoryChoice[];
+  onChoice?: (choice: StoryChoice) => void;
 }
 
 /**
@@ -16,7 +17,7 @@ interface StoryPreviewProps {
  * transcript paragraphs and reader-facing choice controls.
  * Runtime, compilation, and editor state are intentionally not included.
  */
-export function StoryPreview({ title, paragraphs, choices }: StoryPreviewProps) {
+export function StoryPreview({ title, paragraphs, choices, onChoice }: StoryPreviewProps) {
   const [selected, setSelected] = useState<number | null>(null);
 
   return (
@@ -50,7 +51,7 @@ export function StoryPreview({ title, paragraphs, choices }: StoryPreviewProps) 
                 className="story-choice"
                 key={choice.label}
                 type="button"
-                onClick={() => setSelected(index)}
+                onClick={() => { setSelected(index); onChoice?.(choice); }}
               >
                 <span>{choice.label}</span>
                 <span aria-hidden="true">→</span>
