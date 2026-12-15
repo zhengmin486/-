@@ -1,45 +1,16 @@
 # Third-Party Notices
 
-## InkPad
+## 说明
 
-This project adapts a small portion of the presentation approach from InkPad:
+当前仓库运行的实现（`src/` 下的全部组件与样式）为原创代码，不包含第三方源码片段，也没有引入 `package.json` 之外的运行时依赖。
 
-- Project: InkPad
-- Repository: https://github.com/mmolarskybeck/InkPad
-- Upstream file reviewed: client/src/components/editor/story-preview.tsx
-- License: MIT License
-- Copyright: Copyright (c) 2026 Marina Molarsky-Beck
+项目早期原型曾参考 InkPad（https://github.com/mmolarskybeck/InkPad，MIT License）中 StoryPreview 的展示思路（正文段落 + 选项控件的阅读器布局），并保留过一份改造后的 `StoryPreview` 组件与署名。该组件在后续改版中已被整体替换：手机内的剧情区改为「旁白卡片 + 对话气泡 + 选项按钮」的实现，DOM 结构、状态模型与样式均为重新编写，仓库中不再保留 InkPad 的代码或改编代码，因此同步移除对应署名段落。
 
-### Scope of use
+## Dependencies
 
-The component at src/components/StoryPreview.tsx is an independent, simplified React implementation adapted from the reader-facing presentation patterns in InkPad's StoryPreview: transcript paragraph layout, choice separators, and reader choice controls. The JSX and styling were rewritten to fit this project.
+运行时与构建依赖见 `package.json`，各自适用其原有许可证：
 
-The implementation does not copy or depend on InkPad's story runtime, Ink compiler, transcript data model, editor state, keyboard shortcuts, theme system, or UI component library. No InkPad runtime or UI package was added as a dependency.
-
-### MIT License
-
-MIT License
-
-Copyright (c) 2026 Marina Molarsky-Beck
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-## Other dependencies
-
-Project dependencies are declared in package.json. Their respective licenses remain applicable.
+- react / react-dom（MIT）
+- vite、@vitejs/plugin-react（MIT）
+- typescript（Apache-2.0）
+- @types/react、@types/react-dom（MIT）
