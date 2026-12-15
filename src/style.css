@@ -115,3 +115,89 @@ h1 span { color: var(--accent); }
   .welcome { margin-top: 10vh; }
   .setup-card { align-items: flex-start; padding: 18px; }
 }
+
+/* 工作台布局：参考 anime-production-committee 的原型面板与导航样式 */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(390px, 440px);
+  gap: 22px;
+  align-items: start;
+}
+
+.workspace-stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+.proto-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e8e6ef;
+  border-radius: 16px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 8px 24px rgba(42,35,76,.045);
+}
+
+.proto-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eeedf2;
+}
+
+.proto-panel-head h2 { margin: 0; font-size: 17px; }
+.proto-panel-note { margin: 12px 0 16px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+.proto-nav { display: flex; gap: 6px; margin: 18px 0; border-bottom: 1px solid #e9e7ef; }
+.nav-tab {
+  flex: 1;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nav-tab.is-active { color: var(--accent); background: #f5f2ff; border-color: #e7e1ff; border-top: 2px solid var(--accent); }
+
+.proto-switch { display: flex; flex-wrap: wrap; gap: 8px; }
+.switch-chip {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid #e7e5ed;
+  border-radius: 999px;
+  color: #777b88;
+  background: white;
+  font-size: 12px;
+  cursor: pointer;
+}
+.switch-chip.is-active { color: var(--accent); border-color: #cfc5ff; background: #f5f2ff; }
+
+.phone-frame {
+  width: 375px;
+  height: 812px;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 8px solid #292832;
+  border-radius: 34px;
+  background: #fff;
+  box-shadow: 0 18px 42px rgba(30,25,55,.16);
+}
+
+.event-log {
+  max-height: 180px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid #e9e7ef;
+  border-radius: 10px;
+  background: #faf9fc;
+  font: 11px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 900px) {
+  .workspace-grid { grid-template-columns: 1fr; }
+}
