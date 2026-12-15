@@ -8,7 +8,7 @@
 
 ## 一、快速开始
 
-环境要求：Node.js 18+（开发使用 Node 22）与 npm。
+环境要求：Node.js 22.12+ 与 npm（开发环境为 Node 22.23）。
 
 ```bash
 npm install     # 安装依赖
