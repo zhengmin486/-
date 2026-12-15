@@ -186,15 +186,17 @@ function App() {
                 <div className="phone-content">
                   <div className="phone-work-title">{title || "未命名作品"}</div>
                   <p className="phone-work-description">{description || "作品简介将在这里显示。"}</p>
-                  <StoryPreview
-                    title="故事片段"
-                    paragraphs={["雨刚刚停下，街道上还留着浅浅的水洼。便利店的灯光映在地面，远处传来电车驶过的声音。", "你注意到店门口有一只湿漉漉的小猫，正抬头看着你。"]}
-                    choices={[
-                      { label: "走近看看小猫", detail: "你蹲下身，小猫试探着向你靠近。" },
-                      { label: "去便利店买点东西", detail: "店员递给你一条干净的小毛巾。" }
-                    ]}
-                    onChoice={(choice) => logEvent("dialogue.choice_selected", choice.label)}
-                  />
+                  {selectedCapabilities.includes("dialogue") ? (
+                    <StoryPreview
+                      title="故事片段"
+                      paragraphs={["雨刚刚停下，街道上还留着浅浅的水洼。便利店的灯光映在地面，远处传来电车驶过的声音。", "你注意到店门口有一只湿漉漉的小猫，正抬头看着你。"]}
+                      choices={[
+                        { label: "走近看看小猫", detail: "你蹲下身，小猫试探着向你靠近。" },
+                        { label: "去便利店买点东西", detail: "店员递给你一条干净的小毛巾。" }
+                      ]}
+                      onChoice={(choice) => logEvent("dialogue.choice_selected", choice.label)}
+                    />
+                  ) : <div className="capability-placeholder">互动对话能力尚未添加</div>}
                   {selectedCapabilities.includes("collect") && (
                     <button className="collect-demo" type="button" onClick={() => logEvent("collect.item_collected", "雨滴徽章")}>点击收集：雨滴徽章</button>
                   )}
