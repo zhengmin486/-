@@ -26,7 +26,7 @@ export function EventLogPanel({ events, onClear }: EventLogPanelProps) {
         </div>
       </header>
 
-      <div className="log-list" aria-live="polite">
+      <div className="log-list" role="log" aria-label="SDK 事件列表" aria-relevant="additions">
         {events.length === 0 ? (
           <p className="log-empty">暂无事件。切换状态或在手机沙盒中互动，日志会实时出现在这里。</p>
         ) : (

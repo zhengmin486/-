@@ -17,8 +17,8 @@
   --surface-2: #faf9fd;
   --ink: #191922;
   --ink-2: #45454f;
-  --muted: #82828f;
-  --muted-2: #a3a1b0;
+  --muted: #6f6e7c;
+  --muted-2: #7b7a88;
   --line: #e9e7f0;
   --line-2: #f1eff6;
   --accent: #6b4df6;
@@ -772,7 +772,7 @@ textarea:focus-visible {
   background: #eefaf3;
   color: #0f7f5b;
   font-size: 12px;
-  animation: result-in 0.26s ease both;
+  animation: result-in 0.26s ease;
 }
 
 .publish-result svg {
@@ -795,11 +795,9 @@ textarea:focus-visible {
 
 @keyframes result-in {
   from {
-    opacity: 0;
     transform: translateY(-4px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -1442,7 +1440,7 @@ textarea:focus-visible {
   padding: 8px 10px;
   font-size: 11px;
   line-height: 1.7;
-  animation: bubble-in 0.22s ease both;
+  animation: bubble-in 0.22s ease;
 }
 
 .bubble-user {
@@ -1464,11 +1462,9 @@ textarea:focus-visible {
 
 @keyframes bubble-in {
   from {
-    opacity: 0;
     transform: translateY(4px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -1661,7 +1657,7 @@ textarea:focus-visible {
 .screen-footnote {
   flex: 0 0 auto;
   margin: 2px 0 4px;
-  color: #b9b6c4;
+  color: #8f8c9e;
   font-size: 8.5px;
   letter-spacing: 0.12em;
   text-align: center;
@@ -1677,16 +1673,14 @@ textarea:focus-visible {
   color: #0d8a60;
   font-size: 9.5px;
   font-weight: 700;
-  animation: flash-in 0.22s ease both;
+  animation: flash-in 0.22s ease;
 }
 
 @keyframes flash-in {
   from {
-    opacity: 0;
     transform: translateY(-3px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }

@@ -42,8 +42,12 @@ function focusField(stepIndex: number, errors: FormErrors) {
   if (!targetId) return;
   window.requestAnimationFrame(() => {
     const element = document.getElementById(targetId);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     element?.focus();
-    element?.scrollIntoView({ block: "center", behavior: "smooth" });
+    element?.scrollIntoView({
+      block: "center",
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
   });
 }
 

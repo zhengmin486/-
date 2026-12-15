@@ -62,6 +62,7 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
       if (index >= nextMood.text.length) {
         window.clearInterval(timer);
         if (timerRef.current === timer) timerRef.current = null;
+        if (abortRef.current === controller) abortRef.current = null;
         setStatus("done");
         setAborted(false);
       }
@@ -79,7 +80,6 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
           <strong>AI 情绪语音胶囊</strong>
           <span>能力馆 · 预设能力</span>
         </div>
-        <span className="play-tag">可玩</span>
       </header>
 
       <div className="play-scroll voice-scroll">
@@ -135,7 +135,7 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
               </span>
             </div>
             <span className="voice-badge" data-status={status}>
-              {status === "streaming" ? "LIVE" : status === "done" ? "DONE" : "IDLE"}
+              {status === "streaming" ? "生成中" : status === "done" ? "已完成" : "待播放"}
             </span>
           </div>
 
@@ -152,7 +152,7 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
             ))}
           </div>
 
-          <p className="voice-text" aria-live="polite">
+          <p className="voice-text">
             {status === "idle" ? (
               <span className="voice-placeholder">
                 点一下上面的心情，AI 会立刻为你写一段专属语音旁白。
@@ -164,6 +164,13 @@ export function VoiceCapsule({ onBack, onEmit }: VoiceCapsuleProps) {
               </>
             )}
           </p>
+          <span className="sr-only" role="status" aria-live="polite">
+            {status === "streaming"
+              ? "正在合成语音旁白"
+              : status === "done"
+                ? "语音旁白已生成"
+                : ""}
+          </span>
 
           {aborted && status === "streaming" && (
             <span className="voice-abort-note">已中断上一段生成，正在合成新的语音</span>

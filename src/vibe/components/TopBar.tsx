@@ -25,16 +25,12 @@ export function TopBar({ status }: TopBarProps) {
           </span>
         </div>
 
-        <a className="topbar-home-link" href="./index.html">
+        <a className="topbar-home-link" href="./index.html" aria-label="返回初版主页">
           <Icon name="chevronLeft" size={14} />
-          返回初版主页
+          <span className="home-link-text">返回初版主页</span>
         </a>
 
         <div className="topbar-right">
-          <span className="topbar-tag">
-            <Icon name="code" size={13} />
-            React · TypeScript · 本地沙盒
-          </span>
           <span className="status-pill" data-status={status} title="能力发布状态">
             <span className="status-pill-dot" aria-hidden="true" />
             {STATUS_TEXT[status]}

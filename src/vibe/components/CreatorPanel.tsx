@@ -417,6 +417,7 @@ export function CreatorPanel({
                     autoCorrect="off"
                     wrap="off"
                     aria-invalid={!parsedConfig.ok}
+                    aria-describedby="cap-config-feedback"
                     onChange={(event) => onUpdate({ configText: event.target.value })}
                     onScroll={(event) => {
                       if (gutterRef.current) {
@@ -428,12 +429,12 @@ export function CreatorPanel({
               </div>
 
               {parsedConfig.ok ? (
-                <div className="config-feedback ok" role="status">
+                <div className="config-feedback ok" id="cap-config-feedback" role="status">
                   <Icon name="check" size={13} strokeWidth={2.2} />
                   <span>配置有效：{configSummary}</span>
                 </div>
               ) : (
-                <div className="config-feedback error" role="alert">
+                <div className="config-feedback error" id="cap-config-feedback" role="alert">
                   <div className="config-feedback-title">
                     <Icon name="alert" size={13} />
                     <span>

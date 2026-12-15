@@ -50,6 +50,17 @@ export function WheelGame({ onBack, onEmit }: WheelGameProps) {
     const targetRotation = startRotation + 360 * 5 + delta;
 
     setResultIndex(null);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      rotationRef.current = targetRotation;
+      setRotation(targetRotation);
+      setResultIndex(next);
+      const item = WHEEL_ITEMS[next];
+      onEmit("haptic", "light");
+      onEmit("setMood", "happy");
+      onEmit("toast", `今晚吃${item.label}！`);
+      return;
+    }
+
     setSpinning(true);
     onEmit("haptic", "light");
 
@@ -87,7 +98,6 @@ export function WheelGame({ onBack, onEmit }: WheelGameProps) {
           <strong>今晚吃什么转盘</strong>
           <span>游戏屋 · 预设能力</span>
         </div>
-        <span className="play-tag">可玩</span>
       </header>
 
       <div className="play-scroll wheel-scroll">

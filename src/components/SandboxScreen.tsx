@@ -77,7 +77,9 @@ export function SandboxScreen({
   useEffect(() => {
     if (!choice) return;
     const node = scrollRef.current;
-    if (node) node.scrollTo({ top: node.scrollHeight, behavior: "smooth" });
+    if (!node) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollTo({ top: node.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
   }, [choice]);
 
   const handleCollect = (item: Collectible) => {
@@ -112,7 +114,7 @@ export function SandboxScreen({
 
       <div className="screen-scroll" ref={scrollRef}>
         <section className="hero hero-with-cover">
-          <img className="hero-cover" src="./rainy-street.jpg" alt="" />
+          <img className="hero-cover" src="./rainy-street.jpg" alt="" decoding="async" />
           <span className="hero-shade" aria-hidden="true" />
           <div className="hero-tags">
             <span className="hero-chip">互动作品</span>
