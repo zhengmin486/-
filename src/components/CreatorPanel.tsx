@@ -204,16 +204,17 @@ export function CreatorPanel({
               })}
             </div>
 
-            {errors.capabilities && (
+            {errors.capabilities ? (
               <p className="field-error" role="alert">
                 <Icon name="alert" size={12} />
                 {errors.capabilities}
               </p>
+            ) : (
+              <p className="field-hint">
+                当前启用 {enabledNames.length} 项：
+                {enabledNames.length ? enabledNames.join(" · ") : "无"}
+              </p>
             )}
-
-            <p className="field-hint">
-              当前启用 {enabledNames.length} 项：{enabledNames.length ? enabledNames.join(" · ") : "无"}
-            </p>
           </div>
         )}
 
