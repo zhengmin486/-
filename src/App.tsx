@@ -26,6 +26,42 @@ const pad = (value: number) => value.toString().padStart(2, "0");
 const formatClock = (date: Date) =>
   `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 
+const normalizeDraft = (draft: Draft): Draft => ({
+  title: draft.title.trim(),
+  description: draft.description.trim(),
+  capabilities: [...draft.capabilities].sort(),
+});
+
+const isSameDraft = (left: Draft, right: Draft) => {
+  const a = normalizeDraft(left);
+  const b = normalizeDraft(right);
+  return (
+    a.title === b.title &&
+    a.description === b.description &&
+    a.capabilities.join(",") === b.capabilities.join(",")
+  );
+};
+
+const focusFirstError = (found: FormErrors) => {
+  window.setTimeout(() => {
+    const targetId = found.title
+      ? "work-title"
+      : found.description
+        ? "work-description"
+        : found.capabilities
+          ? "cap-dialogue"
+          : null;
+    if (!targetId) return;
+    const element = document.getElementById(targetId);
+    element?.focus({ preventScroll: false });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    element?.scrollIntoView({
+      block: "center",
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, 0);
+};
+
 function validateDraft(draft: Draft, upToStep: number): FormErrors {
   const errors: FormErrors = {};
   const title = draft.title.trim();
@@ -57,7 +93,7 @@ function App() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [notice, setNotice] = useState("");
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
-  const [dirtyAfterPublish, setDirtyAfterPublish] = useState(false);
+  const [publishedSnapshot, setPublishedSnapshot] = useState<Draft | null>(null);
 
   const [sandboxState, setSandboxState] = useState<SandboxState>("idle");
   const [choiceId, setChoiceId] = useState<string | null>(null);
@@ -93,11 +129,11 @@ function App() {
     ]);
   }, [logEvent]);
 
-  const status: PublishStatus = publishedAt ? (dirtyAfterPublish ? "dirty" : "published") : "draft";
-
-  const markDraftChanged = () => {
-    if (publishedAt) setDirtyAfterPublish(true);
-  };
+  const status: PublishStatus = publishedAt
+    ? publishedSnapshot && isSameDraft(draft, publishedSnapshot)
+      ? "published"
+      : "dirty"
+    : "draft";
 
   const updateField = (patch: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...patch }));
@@ -108,7 +144,6 @@ function App() {
       return next;
     });
     setNotice("");
-    markDraftChanged();
   };
 
   const toggleCapability = (id: CapabilityId) => {
@@ -123,9 +158,12 @@ function App() {
     } else {
       setDraft((current) => ({ ...current, capabilities: [...current.capabilities, id] }));
     }
-    setErrors((current) => ({ ...current, capabilities: undefined }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.capabilities;
+      return next;
+    });
     setNotice("");
-    markDraftChanged();
   };
 
   const invalidStepOf = (found: FormErrors) => (found.title || found.description ? 0 : 1);
@@ -134,9 +172,11 @@ function App() {
     if (target > step) {
       const found = validateDraft(draft, target - 1);
       if (Object.keys(found).length > 0) {
+        const invalidStep = invalidStepOf(found);
         setErrors(found);
-        setStep(invalidStepOf(found));
-        setNotice("请先补全基础信息。");
+        setStep(invalidStep);
+        setNotice(invalidStep === 0 ? "请先补全作品信息。" : "请先完成能力配置。");
+        focusFirstError(found);
         return;
       }
     }
@@ -148,9 +188,11 @@ function App() {
   const publish = () => {
     const found = validateDraft(draft, 1);
     if (Object.keys(found).length > 0) {
+      const invalidStep = invalidStepOf(found);
       setErrors(found);
-      setStep(invalidStepOf(found));
-      setNotice("请先完成前面的步骤。");
+      setStep(invalidStep);
+      setNotice(invalidStep === 0 ? "请先补全作品信息。" : "请先完成能力配置。");
+      focusFirstError(found);
       return;
     }
 
@@ -163,7 +205,7 @@ function App() {
     setErrors({});
     setNotice("");
     setPublishedAt(stamp);
-    setDirtyAfterPublish(false);
+    setPublishedSnapshot(normalizeDraft(draft));
     setChoiceId(null);
     setCollectedIds([]);
     setSandboxState("running");
@@ -199,8 +241,11 @@ function App() {
   };
 
   const restartStory = () => {
-    if (sandboxState !== "running") return;
+    if (sandboxState !== "running" || !choiceId) return;
     setChoiceId(null);
+    logEvent("dialogue", "dialogue.story_restarted", [
+      ["story", draft.title.trim() || "未命名作品"],
+    ]);
   };
 
   const collectItem = (item: Collectible) => {

@@ -63,6 +63,7 @@ export function SandboxScreen({
   const hasDialogue = capabilities.includes("dialogue");
   const hasCollect = capabilities.includes("collect");
   const choice = storyChoices.find((item) => item.id === choiceId) ?? null;
+  const allCollected = collectedIds.length === COLLECTIBLES.length;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const flashTimer = useRef<number | null>(null);
@@ -72,6 +73,13 @@ export function SandboxScreen({
       if (flashTimer.current !== null) window.clearTimeout(flashTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (running || flashTimer.current === null) return;
+    window.clearTimeout(flashTimer.current);
+    flashTimer.current = null;
+    setFlash(null);
+  }, [running]);
 
   // 选择后把对话区滚动到反馈位置，模拟真实应用的“新消息”行为。
   useEffect(() => {
@@ -91,7 +99,7 @@ export function SandboxScreen({
   };
 
   return (
-    <div className="screen">
+    <div className="screen" data-state={state}>
       <div className="status-bar">
         <span className="status-time">9:41</span>
         <span className="island" aria-hidden="true" />
@@ -185,6 +193,11 @@ export function SandboxScreen({
                 <span className="collect-flash" role="status" aria-live="polite">
                   <Icon name="spark" size={10} />
                   获得「{flash}」
+                </span>
+              ) : allCollected ? (
+                <span className="collect-complete" role="status">
+                  <Icon name="check" size={10} strokeWidth={2.4} />
+                  全部集齐
                 </span>
               ) : (
                 <span>

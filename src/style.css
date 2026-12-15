@@ -793,6 +793,16 @@ textarea:focus-visible {
   font-size: 11.5px;
 }
 
+.publish-result.dirty {
+  border-color: #f0dfbd;
+  background: #fdf6e7;
+  color: #8a5d12;
+}
+
+.publish-result.dirty span {
+  color: #9a6a17;
+}
+
 @keyframes result-in {
   from {
     transform: translateY(-4px);
@@ -1532,6 +1542,10 @@ textarea:focus-visible {
   transform: translateX(2px);
 }
 
+.choice-btn:active:not(:disabled) {
+  transform: translateX(2px) scale(0.985);
+}
+
 .choice-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -1585,6 +1599,10 @@ textarea:focus-visible {
   border-color: #b9a6fb;
   background: #f7f3ff;
   transform: translateY(-1px);
+}
+
+.collect-tile:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.97);
 }
 
 .collect-tile:hover:not(:disabled) .collect-icon {
@@ -1667,6 +1685,19 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e3f7ec;
+  color: #0d8a60;
+  font-size: 9.5px;
+  font-weight: 700;
+  animation: flash-in 0.22s ease;
+}
+
+.collect-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 2px 8px;
   border-radius: 999px;
   background: #e3f7ec;

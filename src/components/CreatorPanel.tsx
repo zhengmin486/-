@@ -47,6 +47,10 @@ export function CreatorPanel({
 }: CreatorPanelProps) {
   const enabledNames = capabilityNames(draft.capabilities);
   const publishLabel = status === "draft" ? "确认发布" : "更新发布";
+  const basicsOk =
+    draft.title.trim().length >= 2 && draft.description.trim().length >= 8;
+  const capabilitiesOk = draft.capabilities.length > 0;
+  const stepValid = [basicsOk, capabilitiesOk, true];
 
   return (
     <section className="panel creator-panel" aria-label="创作发布台">
@@ -63,7 +67,12 @@ export function CreatorPanel({
       <nav className="step-nav" aria-label="创建步骤">
         <ol>
           {STEPS.map((item, index) => {
-            const state = index === step ? "current" : index < step ? "done" : "todo";
+            const state =
+              index === step
+                ? "current"
+                : index < step && stepValid[index]
+                  ? "done"
+                  : "todo";
             return (
               <li key={item.label}>
                 <button
@@ -115,7 +124,7 @@ export function CreatorPanel({
                 onChange={(event) => onFieldChange({ title: event.target.value })}
               />
               {errors.title ? (
-                <p className="field-error" id="work-title-error">
+                <p className="field-error" id="work-title-error" role="alert">
                   <Icon name="alert" size={12} />
                   {errors.title}
                 </p>
@@ -145,7 +154,7 @@ export function CreatorPanel({
                 onChange={(event) => onFieldChange({ description: event.target.value })}
               />
               {errors.description ? (
-                <p className="field-error" id="work-description-error">
+                <p className="field-error" id="work-description-error" role="alert">
                   <Icon name="alert" size={12} />
                   {errors.description}
                 </p>
@@ -170,6 +179,7 @@ export function CreatorPanel({
                 return (
                   <button
                     key={item.id}
+                    id={`cap-${item.id}`}
                     type="button"
                     className="cap-card"
                     data-selected={checked}
@@ -251,7 +261,7 @@ export function CreatorPanel({
               </div>
             </div>
 
-            {publishedAt && (
+            {publishedAt && status === "published" && (
               <div className="publish-result" role="status">
                 <Icon name="check" size={14} strokeWidth={2.2} />
                 <div>
@@ -260,12 +270,21 @@ export function CreatorPanel({
                 </div>
               </div>
             )}
+            {publishedAt && status === "dirty" && (
+              <div className="publish-result dirty" role="status">
+                <Icon name="info" size={14} />
+                <div>
+                  <strong>有未发布的修改</strong>
+                  <span>上次发布：{publishedAt}。点击「更新发布」保存最新内容。</span>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
 
       {notice && (
-        <p className="step-notice" role="alert">
+        <p className="step-notice" role="alert" aria-live="polite">
           <Icon name="alert" size={13} />
           {notice}
         </p>
